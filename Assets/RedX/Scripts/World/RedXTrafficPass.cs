@@ -219,8 +219,10 @@ namespace RedX
 
     public sealed class RedXTrafficVehicle : MonoBehaviour
     {
+        private static readonly List<RedXTrafficVehicle> Active = new List<RedXTrafficVehicle>();
         private Rigidbody body;
         private float speed;
+        private float currentSpeed;
         private float lane;
         private float progress;
         private float direction;
@@ -229,6 +231,8 @@ namespace RedX
         {
             body = GetComponent<Rigidbody>();
             speed = speedKph / 3.6f;
+            currentSpeed = speed;
+            Active.Add(this);
             lane = laneOffset;
             progress = startZ;
             direction = laneOffset > 0f ? -1f : 1f;
@@ -237,7 +241,19 @@ namespace RedX
         private void FixedUpdate()
         {
             if (body == null) return;
-            progress += speed * direction * Time.fixedDeltaTime;
+            float nearestAhead = 10000f;
+            foreach (RedXTrafficVehicle other in Active)
+            {
+                if (other == null || other == this || Mathf.Abs(other.lane - lane) > 0.1f ||
+                    other.direction != direction) continue;
+                float gap = Mathf.Repeat((other.progress - progress) * direction, 8100f);
+                if (gap > 0.5f) nearestAhead = Mathf.Min(nearestAhead, gap);
+            }
+            float targetSpeed = speed;
+            if (nearestAhead < 55f)
+                targetSpeed *= Mathf.Clamp01((nearestAhead - 11f) / 44f);
+            currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, 12f * Time.fixedDeltaTime);
+            progress += currentSpeed * direction * Time.fixedDeltaTime;
             if (progress > 4050f) progress = -4050f;
             if (progress < -4050f) progress = 4050f;
             Vector3 position = RedXRoadPath.Offset(progress, 0f, 0f, 0.12f) +
@@ -245,6 +261,11 @@ namespace RedX
             Quaternion rotation = Quaternion.LookRotation(RedXRoadPath.Forward(progress) * direction, Vector3.up);
             body.MovePosition(position);
             body.MoveRotation(rotation);
+        }
+
+        private void OnDestroy()
+        {
+            Active.Remove(this);
         }
     }
 }
