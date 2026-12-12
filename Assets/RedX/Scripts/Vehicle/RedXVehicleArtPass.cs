@@ -2,10 +2,7 @@ using UnityEngine;
 
 namespace RedX
 {
-    /// <summary>
-    /// Second visual pass: replaces the blocky cabin and adds restrained GT body details.
-    /// Kept separate from driving physics so art iteration cannot change vehicle handling.
-    /// </summary>
+    /// <summary>Procedural GT body detailing, kept separate from the vehicle physics.</summary>
     public sealed class RedXVehicleArtPass : MonoBehaviour
     {
         private void Start()
@@ -22,28 +19,52 @@ namespace RedX
             Material carbon = Make(new Color(0.045f, 0.052f, 0.058f), 0.42f, 0f);
             Material alloy = Make(new Color(0.55f, 0.59f, 0.62f), 0.2f, 0.12f);
             Material glass = Make(new Color(0.018f, 0.055f, 0.072f), 0.08f, 0f);
+            Material redLamp = Make(new Color(0.65f, 0.012f, 0.018f), 0.12f, 1.1f);
 
             CreateCabinShell(car, paint);
-            // Glazing is split into individual panes instead of one toy-like solid block.
-            Part(car, "Roof glass", new Vector3(0f, 1.002f, -0.15f), new Vector3(1.05f, 0.025f, 0.92f), glass);
+            Part(car, "Roof panoramic glazing", new Vector3(0f, 1.002f, -0.15f), new Vector3(1.05f, 0.025f, 0.92f), glass);
             Part(car, "Front windscreen inner", new Vector3(0f, 0.765f, 0.77f), new Vector3(1.28f, 0.39f, 0.025f), glass).transform.localRotation = Quaternion.Euler(-20f, 0f, 0f);
             Part(car, "Rear windscreen inner", new Vector3(0f, 0.765f, -1.22f), new Vector3(1.25f, 0.36f, 0.025f), glass).transform.localRotation = Quaternion.Euler(20f, 0f, 0f);
 
-            // Front fascia: central grille, two brake ducts and a layered splitter.
-            Part(car, "Wide front grille", new Vector3(0f, 0.045f, 2.292f), new Vector3(0.92f, 0.19f, 0.035f), dark);
+            // Real side glazing breaks up the solid cabin and gives the car a readable greenhouse.
             for (int side = -1; side <= 1; side += 2)
             {
-                Part(car, "Front brake cooling duct", new Vector3(side * 0.69f, 0.035f, 2.285f), new Vector3(0.34f, 0.22f, 0.04f), carbon);
-                Part(car, "Hood character line", new Vector3(side * 0.57f, 0.405f, 1.28f), new Vector3(0.025f, 0.018f, 1.28f), paint);
-                Part(car, "Side air outlet", new Vector3(side * 0.965f, 0.08f, -0.93f), new Vector3(0.025f, 0.20f, 0.44f), dark);
-                Part(car, "Mirror glass", new Vector3(side * 0.966f, 0.64f, 0.67f), new Vector3(0.018f, 0.09f, 0.16f), alloy);
-                Part(car, "Rear exhaust tip", new Vector3(side * 0.62f, -0.12f, -2.30f), new Vector3(0.22f, 0.12f, 0.10f), alloy);
-                Part(car, "Diffuser vertical fin", new Vector3(side * 0.48f, -0.18f, -2.12f), new Vector3(0.045f, 0.18f, 0.42f), carbon);
+                Part(car, "Tinted front side window", new Vector3(side * 0.655f, 0.695f, 0.27f),
+                    new Vector3(0.026f, 0.255f, 0.82f), glass);
+                Part(car, "Tinted rear side window", new Vector3(side * 0.655f, 0.695f, -0.69f),
+                    new Vector3(0.026f, 0.255f, 0.47f), glass);
+                Part(car, "Black B pillar", new Vector3(side * 0.672f, 0.705f, -0.31f),
+                    new Vector3(0.045f, 0.31f, 0.065f), dark);
+                Part(car, "Front window frame", new Vector3(side * 0.642f, 0.70f, 0.73f),
+                    new Vector3(0.035f, 0.34f, 0.055f), carbon);
+                Part(car, "Rear window frame", new Vector3(side * 0.642f, 0.70f, -0.99f),
+                    new Vector3(0.035f, 0.32f, 0.055f), carbon);
+                Part(car, "Lower window trim", new Vector3(side * 0.66f, 0.555f, -0.12f),
+                    new Vector3(0.035f, 0.025f, 1.75f), alloy);
+                Part(car, "Door shut line", new Vector3(side * 0.963f, 0.10f, -0.25f),
+                    new Vector3(0.012f, 0.24f, 0.018f), dark);
+                Part(car, "Side sill metallic accent", new Vector3(side * 0.963f, -0.105f, 0.05f),
+                    new Vector3(0.025f, 0.035f, 1.9f), alloy);
+                Part(car, "Mirror reflective face", new Vector3(side * 0.966f, 0.64f, 0.67f),
+                    new Vector3(0.018f, 0.09f, 0.16f), alloy);
+                Part(car, "Side air outlet", new Vector3(side * 0.965f, 0.08f, -0.93f),
+                    new Vector3(0.025f, 0.20f, 0.44f), dark);
+                Part(car, "Rear exhaust tip", new Vector3(side * 0.62f, -0.12f, -2.30f),
+                    new Vector3(0.22f, 0.12f, 0.10f), alloy);
+                Part(car, "Diffuser vertical fin", new Vector3(side * 0.48f, -0.18f, -2.12f),
+                    new Vector3(0.045f, 0.18f, 0.42f), carbon);
+                Part(car, "Front brake cooling duct", new Vector3(side * 0.69f, 0.035f, 2.285f),
+                    new Vector3(0.34f, 0.22f, 0.04f), carbon);
+                Part(car, "Hood character line", new Vector3(side * 0.57f, 0.405f, 1.28f),
+                    new Vector3(0.025f, 0.018f, 1.28f), paint);
             }
-            Part(car, "Rear light connecting strip", new Vector3(0f, 0.28f, -2.302f), new Vector3(0.82f, 0.045f, 0.025f), Make(new Color(0.65f, 0.012f, 0.018f), 0.12f, 1.1f));
+
+            Part(car, "Wide front grille", new Vector3(0f, 0.045f, 2.292f), new Vector3(0.92f, 0.19f, 0.035f), dark);
+            Part(car, "Rear light connecting strip", new Vector3(0f, 0.28f, -2.302f), new Vector3(0.82f, 0.045f, 0.025f), redLamp);
             Part(car, "Rear number plate recess", new Vector3(0f, 0.02f, -2.296f), new Vector3(0.62f, 0.15f, 0.025f), dark);
             Part(car, "Front splitter upper lip", new Vector3(0f, -0.17f, 2.28f), new Vector3(2.02f, 0.045f, 0.30f), carbon);
             Part(car, "Rear diffuser centre", new Vector3(0f, -0.18f, -2.16f), new Vector3(1.35f, 0.06f, 0.42f), carbon);
+            Part(car, "Rear deck lip spoiler", new Vector3(0f, 0.49f, -1.96f), new Vector3(1.72f, 0.065f, 0.18f), carbon);
         }
 
         private static void SetLayerRecursively(GameObject root, int layer)
@@ -60,6 +81,7 @@ namespace RedX
             var material = new Material(shader);
             material.color = color;
             if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", smoothness);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
             if (emission > 0f)
             {
                 material.EnableKeyword("_EMISSION");
@@ -70,7 +92,6 @@ namespace RedX
 
         private static void CreateCabinShell(Transform parent, Material material)
         {
-            // A tapered cabin with a low roof and sloped ends; no rectangular cabin primitive.
             float[] z = { -1.28f, -0.92f, 0.52f, 0.98f };
             float[] w = { 0.61f, 0.70f, 0.69f, 0.57f };
             float[] bottom = { 0.39f, 0.40f, 0.40f, 0.39f };
@@ -105,10 +126,10 @@ namespace RedX
             shell.AddComponent<MeshRenderer>().sharedMaterial = material;
         }
 
-        private static void AddQuad(System.Collections.Generic.List<int> t, int a, int b, int c, int d)
+        private static void AddQuad(System.Collections.Generic.List<int> triangles, int a, int b, int c, int d)
         {
-            t.Add(a); t.Add(b); t.Add(c);
-            t.Add(c); t.Add(b); t.Add(d);
+            triangles.Add(a); triangles.Add(b); triangles.Add(c);
+            triangles.Add(c); triangles.Add(b); triangles.Add(d);
         }
 
         private static GameObject Part(Transform parent, string name, Vector3 pos, Vector3 scale, Material material)
