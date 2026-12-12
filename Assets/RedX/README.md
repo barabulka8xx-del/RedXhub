@@ -12,6 +12,7 @@ RedX is a Unity 2022.3 mobile driving prototype. The active test scene is genera
 - An 8.2 km procedurally curved highway, shared road-path geometry for terrain and roadside placement, combined centre-line marking mesh, roadside trees and buildings.
 - Runtime tiled asphalt and grass textures, procedural sky, fog and directional sunlight.
 - Mobile-oriented visual pass: warmer outdoor lighting, distance fog, restrained metallic response, and added fascia, lamp, skirt and mirror details on the generated vehicle.
+- First urban-district pass: a denser roadside neighbourhood with varied building heights, generated glass facades, warm office windows, roof parapets, continuous sidewalks and modern street lighting. Geometry is batched per facade to limit draw calls.
 
 ## Known limitations — not a finished game
 
