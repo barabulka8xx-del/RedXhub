@@ -188,21 +188,52 @@ namespace RedX
 
         private static void CreateWheel(Transform parent, float x, float y, float z)
         {
-            var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            wheel.name = "Performance tyre";
-            wheel.transform.SetParent(parent, false);
-            wheel.transform.localPosition = new Vector3(x, y, z);
-            wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            wheel.transform.localScale = new Vector3(0.72f, 0.19f, 0.72f);
-            wheel.GetComponent<Renderer>().material = rubber;
-            Object.Destroy(wheel.GetComponent<Collider>());
+            var mount = new GameObject("WheelCollider mount");
+            mount.transform.SetParent(parent, false);
+            mount.transform.localPosition = new Vector3(x, y, z);
+            var wc = mount.AddComponent<WheelCollider>();
+            wc.radius = 0.36f;
+            wc.suspensionDistance = 0.19f;
+            wc.mass = 32f;
+            wc.wheelDampingRate = 1.2f;
+            wc.forceAppPointDistance = 0.12f;
+            JointSpring spring = wc.suspensionSpring;
+            spring.spring = 32000f;
+            spring.damper = 4300f;
+            spring.targetPosition = 0.52f;
+            wc.suspensionSpring = spring;
+            WheelFrictionCurve forward = wc.forwardFriction;
+            forward.extremumSlip = 0.38f;
+            forward.extremumValue = 1f;
+            forward.asymptoteSlip = 0.8f;
+            forward.asymptoteValue = 0.72f;
+            forward.stiffness = 1.35f;
+            wc.forwardFriction = forward;
+            WheelFrictionCurve sideways = wc.sidewaysFriction;
+            sideways.extremumSlip = 0.22f;
+            sideways.extremumValue = 1f;
+            sideways.asymptoteSlip = 0.5f;
+            sideways.asymptoteValue = 0.78f;
+            sideways.stiffness = 1.45f;
+            wc.sidewaysFriction = sideways;
+
+            var visual = new GameObject("WheelVisual");
+            visual.transform.SetParent(mount.transform, false);
+            visual.transform.localPosition = Vector3.zero;
+            var tyre = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            tyre.name = "Performance tyre";
+            tyre.transform.SetParent(visual.transform, false);
+            tyre.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            tyre.transform.localScale = new Vector3(0.72f, 0.19f, 0.72f);
+            tyre.GetComponent<Renderer>().material = rubber;
+            Object.Destroy(tyre.GetComponent<Collider>());
 
             var rim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            rim.name = "Alloy wheel";
-            rim.transform.SetParent(wheel.transform, false);
-            rim.transform.localPosition = new Vector3(0f, 0f, 0.08f);
-            rim.transform.localRotation = Quaternion.identity;
-            rim.transform.localScale = new Vector3(0.67f, 0.72f, 0.67f);
+            rim.name = "Machined alloy rim";
+            rim.transform.SetParent(visual.transform, false);
+            rim.transform.localPosition = new Vector3(0f, 0f, 0.105f);
+            rim.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            rim.transform.localScale = new Vector3(0.48f, 0.205f, 0.48f);
             rim.GetComponent<Renderer>().material = metal;
             Object.Destroy(rim.GetComponent<Collider>());
         }
