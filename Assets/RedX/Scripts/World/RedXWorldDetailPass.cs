@@ -31,8 +31,8 @@ namespace RedX
                     new Vector3(0.10f, 1.65f, 0.10f), signEdge);
                 Primitive(PrimitiveType.Cube, "Blue route information sign", basePos + Vector3.up * 3.0f,
                     new Vector3(1.35f, 0.78f, 0.10f), signFace);
-                Primitive(PrimitiveType.Cube, "Sign border", basePos + Vector3.up * 3.0f,
-                    new Vector3(1.43f, 0.86f, 0.045f), signEdge).transform.SetSiblingIndex(0);
+                Primitive(PrimitiveType.Cube, "Sign border", basePos + Vector3.up * 3.0f + Vector3.forward * 0.08f,
+                    new Vector3(1.43f, 0.86f, 0.045f), signEdge);
             }
         }
 
