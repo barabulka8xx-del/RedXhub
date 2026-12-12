@@ -76,7 +76,7 @@ namespace RedX
             float forwardSpeed = Vector3.Dot(body.velocity, transform.forward);
             // The brake pedal only changes to reverse after the car has almost stopped.
             bool selectingReverse = brakeRequested &&
-                forwardSpeed <= reverseEngageSpeed && throttle < 0.1f;
+                Mathf.Abs(forwardSpeed) <= reverseEngageSpeed && throttle < 0.1f;
 
             float steerFade = Mathf.Lerp(1f, highSpeedSteerMultiplier,
                 Mathf.InverseLerp(35f, 170f, speedKph));
@@ -99,6 +99,11 @@ namespace RedX
             {
                 float torqueFade = 1f - 0.38f * Mathf.InverseLerp(90f, maxSpeedKph, speedKph);
                 driveTorque = throttle * engineTorque * torqueFade;
+            }
+            else if (throttle > 0f && forwardSpeed * 3.6f >= maxSpeedKph)
+            {
+                // A mild speed governor also controls downhill overspeed instead of only cutting torque.
+                serviceBrake = brakeTorque * 0.16f;
             }
 
             // Gentle traction limiting prevents a spinning rear axle from receiving full torque.
