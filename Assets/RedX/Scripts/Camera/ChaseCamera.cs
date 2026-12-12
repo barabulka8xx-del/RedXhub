@@ -29,7 +29,7 @@ namespace RedX
             Vector3 focus = target.position + forward * lookAhead + Vector3.up * 0.75f;
             Vector3 desired = target.position - forward * distance + Vector3.up * height;
             Vector3 ray = desired - focus;
-            if (Physics.SphereCast(focus, 0.28f, ray.normalized, out RaycastHit hit, ray.magnitude, ~0, QueryTriggerInteraction.Ignore))
+            if (Physics.SphereCast(focus, 0.28f, ray.normalized, out RaycastHit hit, ray.magnitude, ~(1 << 2), QueryTriggerInteraction.Ignore))
                 desired = focus + ray.normalized * Mathf.Max(1.2f, hit.distance - 0.18f);
 
             float smooth = 1f - Mathf.Exp(-positionSmooth * Time.deltaTime);
