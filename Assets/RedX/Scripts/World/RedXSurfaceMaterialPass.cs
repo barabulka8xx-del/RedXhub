@@ -5,8 +5,9 @@ namespace RedX
     /// <summary>Creates lightweight tiled surface textures at runtime for road and terrain.</summary>
     public sealed class RedXSurfaceMaterialPass : MonoBehaviour
     {
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            yield return null;
             GameObject road = GameObject.Find("Smooth asphalt highway");
             if (road != null)
             {
