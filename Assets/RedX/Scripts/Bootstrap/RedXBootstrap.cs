@@ -103,7 +103,7 @@ namespace RedX
 
         private static void CreateRoad()
         {
-            Mesh roadMesh = BuildRoadRibbon(-6.5f, 6.5f, 0.035f, "RedX curved highway");
+            Mesh roadMesh = BuildRoadRibbon(-6.5f, 6.5f, 0.095f, "RedX curved highway");
             var road = new GameObject("Smooth asphalt highway");
             road.AddComponent<MeshFilter>().sharedMesh = roadMesh;
             road.AddComponent<MeshRenderer>().sharedMaterial = asphalt;
@@ -112,7 +112,7 @@ namespace RedX
             for (int side = -1; side <= 1; side += 2)
             {
                 CreateRoadStrip("Road edge line", side * 5.95f, 0.065f, 0.105f, white);
-                CreateRoadStrip("Shoulder gravel strip", side * 7.45f, 1.8f, -0.005f, rock);
+                CreateRoadStrip("Shoulder gravel strip", side * 7.45f, 1.8f, 0.018f, rock);
             }
             CreateDashedCenterLine();
         }
