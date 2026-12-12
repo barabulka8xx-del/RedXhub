@@ -60,7 +60,7 @@ namespace RedX
             Rect safe = Screen.safeArea;
             float left = safe.xMin + 22f;
             float right = Screen.width - safe.xMax + 22f;
-            float bottom = Screen.height - safe.yMax + 22f;
+            float bottom = safe.yMin + 22f;
             float w = Mathf.Clamp(Screen.width * 0.16f, 104f, 184f);
             float h = Mathf.Clamp(Screen.height * 0.115f, 76f, 112f);
             float y = Screen.height - bottom - h;
