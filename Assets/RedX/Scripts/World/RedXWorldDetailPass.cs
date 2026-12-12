@@ -16,23 +16,28 @@ namespace RedX
             {
                 float z = -340f + i * 74f;
                 float side = (i % 2 == 0) ? -1f : 1f;
-                float x = side * (19f + (i % 3) * 5f);
-                Rock(new Vector3(x, 0.5f, z), new Vector3(1.8f + (i % 3) * 0.55f, 0.9f + (i % 2) * 0.4f, 1.4f), stone);
-                Bush(new Vector3(x + side * 3.2f, 0.45f, z + 2.8f), shrub);
-                Bush(new Vector3(x - side * 2.4f, 0.35f, z - 2.5f), shrub);
+                float lateral = 19f + (i % 3) * 5f;
+                Vector3 rockPosition = RedXRoadPath.Offset(z, side, lateral, 0.5f);
+                Rock(rockPosition, new Vector3(1.8f + (i % 3) * 0.55f, 0.9f + (i % 2) * 0.4f, 1.4f), stone);
+                Bush(RedXRoadPath.Offset(z + 2.8f, side, lateral + 3.2f, 0.45f), shrub);
+                Bush(RedXRoadPath.Offset(z - 2.5f, side, lateral - 2.4f, 0.35f), shrub);
             }
 
             for (int i = 0; i < 4; i++)
             {
                 float z = -250f + i * 165f;
                 float side = i % 2 == 0 ? -1f : 1f;
-                Vector3 basePos = new Vector3(side * 8.5f, 0f, z);
-                Primitive(PrimitiveType.Cylinder, "Road sign post", basePos + Vector3.up * 1.65f,
+                Vector3 basePos = RedXRoadPath.Offset(z, side, 8.5f);
+                Quaternion faceRoad = Quaternion.LookRotation(-side * RedXRoadPath.Right(z), Vector3.up);
+                GameObject post = Primitive(PrimitiveType.Cylinder, "Road sign post", basePos + Vector3.up * 1.65f,
                     new Vector3(0.10f, 1.65f, 0.10f), signEdge);
-                Primitive(PrimitiveType.Cube, "Blue route information sign", basePos + Vector3.up * 3.0f,
+                post.transform.rotation = faceRoad;
+                GameObject sign = Primitive(PrimitiveType.Cube, "Blue route information sign", basePos + Vector3.up * 3.0f,
                     new Vector3(1.35f, 0.78f, 0.10f), signFace);
-                Primitive(PrimitiveType.Cube, "Sign border", basePos + Vector3.up * 3.0f + Vector3.forward * 0.08f,
+                sign.transform.rotation = faceRoad;
+                GameObject border = Primitive(PrimitiveType.Cube, "Sign border", basePos + Vector3.up * 3.0f + faceRoad * Vector3.forward * 0.08f,
                     new Vector3(1.43f, 0.86f, 0.045f), signEdge);
+                border.transform.rotation = faceRoad;
             }
         }
 
