@@ -1,0 +1,48 @@
+name: RedX Android Build
+
+on:
+  push:
+    branches:
+      - codex/redx-first-repair
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redx-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build Android
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          unityVersion: 2022.3.62f1
+          targetPlatform: Android
+          buildsPath: build
+          buildName: RedX
+          allowDirtyBuild: true
+
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RedX-Android-APK
+          path: build/Android/**/*.apk
+          if-no-files-found: error
+          retention-days: 7

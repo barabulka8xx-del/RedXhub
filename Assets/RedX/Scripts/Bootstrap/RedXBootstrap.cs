@@ -45,7 +45,10 @@ namespace RedX
             gameObject.AddComponent<RedXLandscapePass>();
             gameObject.AddComponent<RedXSurfaceMaterialPass>();
             gameObject.AddComponent<RedXWorldDetailPass>();
+            gameObject.AddComponent<RedXCityDistrictPass>();
             gameObject.AddComponent<RedXLandmarkPass>();
+            gameObject.AddComponent<RedXRouteNetworkPass>();
+            gameObject.AddComponent<RedXTrafficPass>();
             CreateRoad();
             CreateRoadside();
             CreateVehicle();
@@ -98,48 +101,131 @@ namespace RedX
             ground.transform.localScale = new Vector3(90f, 1f, 100f);
             ground.GetComponent<Renderer>().material = grass;
 
-            // Distant rolling hills frame the road and hide the horizon.
-            for (int i = 0; i < 18; i++)
-            {
-                float side = i % 2 == 0 ? -1f : 1f;
-                float z = -360f + (i / 2) * 82f;
-                var hill = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                hill.name = "Distant green ridge";
-                hill.transform.position = new Vector3(side * (92f + (i % 3) * 18f), -9f, z);
-                hill.transform.localScale = new Vector3(125f, 45f + (i % 4) * 10f, 145f);
-                hill.GetComponent<Renderer>().material = (i % 3 == 0) ? rock : grass;
-                hill.GetComponent<Collider>().enabled = false;
-            }
+            // The tiled landscape pass supplies the distant rolling hills across the full map.
         }
 
         private static void CreateRoad()
         {
-            var road = Cube("Smooth asphalt highway", new Vector3(0f, 0.035f, 0f), new Vector3(13f, 0.12f, 820f), asphalt, true);
-            for (int z = -400; z <= 400; z += 16)
-                Cube("Centre lane dash", new Vector3(0f, 0.105f, z), new Vector3(0.16f, 0.025f, 7f), line, false);
+            Mesh roadMesh = BuildRoadRibbon(-6.5f, 6.5f, 0.095f, "RedX curved highway");
+            var road = new GameObject("Smooth asphalt highway");
+            road.AddComponent<MeshFilter>().sharedMesh = roadMesh;
+            road.AddComponent<MeshRenderer>().sharedMaterial = asphalt;
+            road.AddComponent<MeshCollider>().sharedMesh = roadMesh;
+
             for (int side = -1; side <= 1; side += 2)
             {
-                Cube("Road edge line", new Vector3(side * 5.95f, 0.105f, 0f), new Vector3(0.13f, 0.025f, 820f), white, false);
-                Cube("Shoulder gravel strip", new Vector3(side * 7.4f, -0.005f, 0f), new Vector3(1.6f, 0.04f, 820f), rock, false);
+                CreateRoadStrip("Road edge line", side * 5.95f, 0.065f, 0.105f, white);
+                CreateRoadStrip("Shoulder gravel strip", side * 7.45f, 1.8f, 0.018f, rock);
             }
+            CreateDashedCenterLine();
+        }
+
+        private static Mesh BuildRoadRibbon(float innerOffset, float outerOffset, float y, string meshName)
+        {
+            const float start = -4100f;
+            const float end = 4100f;
+            const float step = 10f;
+            int sections = Mathf.RoundToInt((end - start) / step) + 1;
+            var vertices = new Vector3[sections * 2];
+            var uv = new Vector2[vertices.Length];
+            var triangles = new int[(sections - 1) * 6];
+
+            for (int i = 0; i < sections; i++)
+            {
+                float z = start + i * step;
+                Vector3 center = new Vector3(RedXRoadPath.CenterX(z), y, z);
+                Vector3 right = RedXRoadPath.Right(z);
+                vertices[i * 2] = center + right * innerOffset;
+                vertices[i * 2 + 1] = center + right * outerOffset;
+                float distanceUv = (z - start) * 0.1f;
+                uv[i * 2] = new Vector2(0f, distanceUv);
+                uv[i * 2 + 1] = new Vector2(1f, distanceUv);
+            }
+
+            int ti = 0;
+            for (int i = 0; i < sections - 1; i++)
+            {
+                int a = i * 2;
+                int b = a + 1;
+                int c = a + 2;
+                int d = a + 3;
+                triangles[ti++] = a; triangles[ti++] = c; triangles[ti++] = b;
+                triangles[ti++] = b; triangles[ti++] = c; triangles[ti++] = d;
+            }
+
+            var mesh = new Mesh { name = meshName };
+            mesh.vertices = vertices;
+            mesh.uv = uv;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static void CreateRoadStrip(string name, float centerOffset, float width, float y, Material material)
+        {
+            Mesh mesh = BuildRoadRibbon(centerOffset - width * 0.5f, centerOffset + width * 0.5f, y, name + " mesh");
+            var strip = new GameObject(name);
+            strip.AddComponent<MeshFilter>().sharedMesh = mesh;
+            strip.AddComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+        private static void CreateDashedCenterLine()
+        {
+            const float start = -4100f;
+            const float end = 4100f;
+            const float dashLength = 8f;
+            const float dashStep = 20f;
+            var vertices = new System.Collections.Generic.List<Vector3>();
+            var triangles = new System.Collections.Generic.List<int>();
+
+            for (float z = start; z < end; z += dashStep)
+            {
+                int first = vertices.Count;
+                Vector3 center = new Vector3(RedXRoadPath.CenterX(z), 0.105f, z);
+                Vector3 right = RedXRoadPath.Right(z);
+                Vector3 farCenter = new Vector3(RedXRoadPath.CenterX(z + dashLength), 0.105f, z + dashLength);
+                Vector3 farRight = RedXRoadPath.Right(z + dashLength);
+                vertices.Add(center - right * 0.08f);
+                vertices.Add(farCenter - farRight * 0.08f);
+                vertices.Add(center + right * 0.08f);
+                vertices.Add(farCenter + farRight * 0.08f);
+                triangles.Add(first); triangles.Add(first + 1); triangles.Add(first + 2);
+                triangles.Add(first + 2); triangles.Add(first + 1); triangles.Add(first + 3);
+            }
+
+            var mesh = new Mesh { name = "Curved highway centre dash mesh" };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var markings = new GameObject("Centre lane dash mesh");
+            markings.AddComponent<MeshFilter>().sharedMesh = mesh;
+            markings.AddComponent<MeshRenderer>().sharedMaterial = line;
         }
 
         private static void CreateRoadside()
         {
-            for (int z = -380; z <= 380; z += 56)
+            int row = 0;
+            for (int z = -3900; z <= 3900; z += 180, row++)
             {
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    float x = side * (12f + ((z / 28) % 3) * 2.2f);
-                    CreateTree(new Vector3(x, 0f, z));
-                    if (z % 112 == 0)
-                        Cube("Reflective roadside post", new Vector3(side * 7.1f, 0.55f, z + 10f), new Vector3(0.13f, 1.1f, 0.13f), white, false);
+                    Vector3 treePosition = RedXRoadPath.Offset(z, side, 18f + (row % 3) * 2.2f);
+                    CreateTree(treePosition);
+                    if (row % 2 == 0)
+                        Cube("Reflective roadside post", RedXRoadPath.Offset(z + 10f, side, 7.1f, 0.55f),
+                            new Vector3(0.13f, 1.1f, 0.13f), white, false);
                 }
             }
-            // Small roadside buildings give the test drive a sense of scale.
-            CreateBuilding(new Vector3(-31f, 0f, 65f), new Vector3(15f, 7f, 13f));
-            CreateBuilding(new Vector3(34f, 0f, 190f), new Vector3(18f, 9f, 16f));
-            CreateBuilding(new Vector3(-38f, 0f, -185f), new Vector3(20f, 8f, 14f));
+            // Buildings follow the route's changing centreline instead of cutting into the road.
+            CreateBuilding(RedXRoadPath.Offset(65f, -1f, 31f), new Vector3(15f, 7f, 13f));
+            CreateBuilding(RedXRoadPath.Offset(190f, 1f, 34f), new Vector3(18f, 9f, 16f));
+            CreateBuilding(RedXRoadPath.Offset(-185f, -1f, 38f), new Vector3(20f, 8f, 14f));
+            CreateBuilding(RedXRoadPath.Offset(1180f, 1f, 42f), new Vector3(22f, 8f, 17f));
+            CreateBuilding(RedXRoadPath.Offset(-1420f, -1f, 46f), new Vector3(24f, 10f, 18f));
+            CreateBuilding(RedXRoadPath.Offset(2860f, 1f, 37f), new Vector3(20f, 8f, 15f));
+            CreateBuilding(RedXRoadPath.Offset(-3180f, -1f, 40f), new Vector3(23f, 9f, 17f));
         }
 
         private static void CreateTree(Vector3 p)
@@ -173,7 +259,8 @@ namespace RedX
         private static void CreateVehicle()
         {
             var car = new GameObject("RedX GT - player car");
-            car.transform.position = new Vector3(0f, 1.02f, -18f);
+            car.transform.position = RedXRoadPath.Offset(-18f, 0f, 0f, 1.02f);
+            car.transform.rotation = Quaternion.LookRotation(RedXRoadPath.Forward(-18f), Vector3.up);
             var rb = car.AddComponent<Rigidbody>();
             rb.mass = 1420f;
             rb.drag = 0.025f;
