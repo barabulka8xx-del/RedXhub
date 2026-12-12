@@ -14,12 +14,24 @@ namespace RedX
             Transform oldCabin = car.Find("Panoramic dark cabin");
             if (oldCabin != null) oldCabin.gameObject.SetActive(false);
 
-            Material paint = Make(new Color(0.48f, 0.012f, 0.018f), 0.32f, 0.25f);
+            Material paint = Make(new Color(0.48f, 0.012f, 0.018f), 0.86f, 0f);
+            SetMetallic(paint, 0.62f);
             Material dark = Make(new Color(0.012f, 0.018f, 0.023f), 0.18f, 0f);
             Material carbon = Make(new Color(0.045f, 0.052f, 0.058f), 0.42f, 0f);
-            Material alloy = Make(new Color(0.55f, 0.59f, 0.62f), 0.2f, 0.12f);
-            Material glass = Make(new Color(0.018f, 0.055f, 0.072f), 0.08f, 0f);
+            Material alloy = Make(new Color(0.55f, 0.59f, 0.62f), 0.84f, 0f);
+            SetMetallic(alloy, 0.88f);
+            Material glass = Make(new Color(0.018f, 0.055f, 0.072f), 0.88f, 0f);
+            SetMetallic(glass, 0.24f);
             Material redLamp = Make(new Color(0.65f, 0.012f, 0.018f), 0.12f, 1.1f);
+
+            // Apply metallic clear-coat-like paint to the large shell and matching body panels.
+            SetMaterial(car, "Sculpted GT body", paint);
+            SetMaterial(car, "Long front hood", paint);
+            SetMaterial(car, "Rear deck", paint);
+            SetMaterial(car, "Side mirror", paint);
+            // Use the same machined alloy finish on wheel faces and spokes, not on the tyres.
+            SetMaterialRecursive(car, "Machined alloy rim", alloy);
+            SetMaterialRecursive(car, "Alloy rim spoke", alloy);
 
             CreateCabinShell(car, paint);
             Part(car, "Roof panoramic glazing", new Vector3(0f, 1.002f, -0.15f), new Vector3(1.05f, 0.025f, 0.92f), glass);
@@ -65,6 +77,32 @@ namespace RedX
             Part(car, "Front splitter upper lip", new Vector3(0f, -0.17f, 2.28f), new Vector3(2.02f, 0.045f, 0.30f), carbon);
             Part(car, "Rear diffuser centre", new Vector3(0f, -0.18f, -2.16f), new Vector3(1.35f, 0.06f, 0.42f), carbon);
             Part(car, "Rear deck lip spoiler", new Vector3(0f, 0.49f, -1.96f), new Vector3(1.72f, 0.065f, 0.18f), carbon);
+        }
+
+        private static void SetMaterial(Transform root, string childName, Material material)
+        {
+            Transform child = root.Find(childName);
+            if (child == null) return;
+            Renderer renderer = child.GetComponent<Renderer>();
+            if (renderer != null) renderer.sharedMaterial = material;
+        }
+
+        private static void SetMaterialRecursive(Transform root, string childName, Material material)
+        {
+            foreach (Transform child in root)
+            {
+                if (child.name == childName)
+                {
+                    Renderer renderer = child.GetComponent<Renderer>();
+                    if (renderer != null) renderer.sharedMaterial = material;
+                }
+                SetMaterialRecursive(child, childName, material);
+            }
+        }
+
+        private static void SetMetallic(Material material, float value)
+        {
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", value);
         }
 
         private static void SetLayerRecursively(GameObject root, int layer)
