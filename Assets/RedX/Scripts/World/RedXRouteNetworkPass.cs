@@ -22,20 +22,20 @@ namespace RedX
 
             BuildRoute("Mountain switchback road", new[]
             {
-                new Vector2(-95f, -2050f), new Vector2(-520f, -1700f),
+                new Vector2(-73.66f, -2050f), new Vector2(-520f, -1700f),
                 new Vector2(-1060f, -1320f), new Vector2(-1540f, -780f),
                 new Vector2(-1710f, -120f), new Vector2(-1450f, 520f),
                 new Vector2(-930f, 1050f), new Vector2(-410f, 1470f),
-                new Vector2(-90f, 1900f)
+                new Vector2(76.37f, 1900f)
             }, 7.2f, mountainAsphalt, false);
 
             BuildRoute("Coastal beach road", new[]
             {
-                new Vector2(95f, -2750f), new Vector2(850f, -2900f),
+                new Vector2(-86.08f, -2750f), new Vector2(850f, -2900f),
                 new Vector2(1760f, -2670f), new Vector2(2590f, -2200f),
                 new Vector2(3230f, -1420f), new Vector2(3470f, -420f),
                 new Vector2(3310f, 650f), new Vector2(2760f, 1550f),
-                new Vector2(1840f, 2180f), new Vector2(100f, 2650f)
+                new Vector2(1840f, 2180f), new Vector2(82.32f, 2650f)
             }, 8.0f, coastalAsphalt, false);
 
             BuildRoute("Rocky off-road trail", new[]
@@ -43,7 +43,7 @@ namespace RedX
                 new Vector2(-90f, -900f), new Vector2(480f, -650f),
                 new Vector2(1040f, -220f), new Vector2(1420f, 360f),
                 new Vector2(1260f, 980f), new Vector2(700f, 1420f),
-                new Vector2(180f, 1830f), new Vector2(-90f, 2200f)
+                new Vector2(180f, 1830f), new Vector2(72.87f, 2200f)
             }, 4.8f, dirt, true);
 
             BuildBeach();
