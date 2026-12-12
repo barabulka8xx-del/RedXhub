@@ -5,7 +5,8 @@ The scene is generated at runtime by `RedXBootstrap`. This is an early playable-
 ## Current systems
 
 - Tapered procedural GT body and a separate visual-detail pass for the cabin, glazing, front fascia, exhaust and rear diffuser.
-- Four WheelColliders, suspension tuning, rear-wheel drive and a smoothed chase camera.
+- Four WheelColliders, rear-wheel drive, speed-sensitive steering, front/rear anti-roll force, aerodynamic downforce and a smoothed chase camera.
+- Mobile brake control also selects reverse after the car slows; reverse is limited separately from forward speed.
 - Chase-camera obstruction casts exclude the player's own vehicle layer.
 - Multi-touch Android HUD reads each finger independently, so steering and accelerator/brake can be held at the same time.
 - Continuous rolling terrain mesh with a flat corridor around the road.
