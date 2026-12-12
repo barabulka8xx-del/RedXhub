@@ -68,7 +68,7 @@ namespace RedX
             float speed = body.velocity.magnitude;
             float speedKph = speed * 3.6f;
             float forwardSpeed = Vector3.Dot(body.velocity, transform.forward);
-            bool selectingReverse = brakeRequested && Mathf.Abs(forwardSpeed) < 2.2f && throttle < 0.1f;
+            bool selectingReverse = brakeRequested && forwardSpeed < 2.2f && throttle < 0.1f;
             float steerFade = Mathf.Lerp(1f, highSpeedSteerMultiplier,
                 Mathf.InverseLerp(35f, 170f, speedKph));
             float steerAngle = steering * maxSteerAngle * steerFade;
