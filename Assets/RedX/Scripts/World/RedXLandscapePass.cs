@@ -45,7 +45,7 @@ namespace RedX
                 {
                     float wx = Mathf.Lerp(-HalfWidth, HalfWidth, x / (float)(Resolution - 1));
                     float wz = Mathf.Lerp(-HalfLength, HalfLength, z / (float)(Resolution - 1));
-                    float corridor = Mathf.InverseLerp(17f, 58f, Mathf.Abs(wx));
+                    float corridor = Mathf.InverseLerp(72f, 118f, Mathf.Abs(wx));
                     corridor = Mathf.SmoothStep(0f, 1f, corridor);
                     float broad = (Mathf.PerlinNoise((wx + 731f) * 0.0021f, (wz + 419f) * 0.0021f) - 0.48f) * 38f;
                     float detail = (Mathf.PerlinNoise((wx + 91f) * 0.012f, (wz + 227f) * 0.012f) - 0.5f) * 2.4f;
