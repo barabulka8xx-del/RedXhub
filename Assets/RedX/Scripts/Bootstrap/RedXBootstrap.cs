@@ -162,7 +162,7 @@ namespace RedX
             rb.centerOfMass = new Vector3(0f, -0.38f, 0f);
             car.AddComponent<BoxCollider>().size = new Vector3(1.92f, 0.72f, 4.45f);
 
-            Part(car.transform, "Sculpted lower body", new Vector3(0f, 0.04f, 0f), new Vector3(1.92f, 0.48f, 4.55f), redPaint);
+            CreateBodyShell(car.transform, redPaint);
             Part(car.transform, "Long front hood", new Vector3(0f, 0.29f, 1.15f), new Vector3(1.78f, 0.18f, 1.55f), redPaint);
             Part(car.transform, "Rear deck", new Vector3(0f, 0.30f, -1.55f), new Vector3(1.78f, 0.18f, 0.8f), redPaint);
             Part(car.transform, "Panoramic dark cabin", new Vector3(0f, 0.62f, -0.25f), new Vector3(1.48f, 0.65f, 2.05f), glass);
@@ -236,6 +236,61 @@ namespace RedX
             rim.transform.localScale = new Vector3(0.48f, 0.205f, 0.48f);
             rim.GetComponent<Renderer>().material = metal;
             Object.Destroy(rim.GetComponent<Collider>());
+        }
+
+        private static void CreateBodyShell(Transform parent, Material material)
+        {
+            // Eight-point chamfered cross sections create a tapered sports-car silhouette.
+            float[] z = { -2.28f, -1.82f, -0.95f, 0.85f, 1.72f, 2.28f };
+            float[] width = { 0.72f, 0.91f, 0.96f, 0.96f, 0.86f, 0.70f };
+            float[] top = { 0.25f, 0.38f, 0.40f, 0.38f, 0.31f, 0.22f };
+            const int sides = 8;
+            var vertices = new Vector3[z.Length * sides];
+            var uv = new Vector2[vertices.Length];
+            for (int r = 0; r < z.Length; r++)
+            {
+                float w = width[r];
+                float t = top[r];
+                Vector2[] ring =
+                {
+                    new Vector2(-w * 0.76f, -0.20f), new Vector2(-w, -0.08f),
+                    new Vector2(-w, t - 0.10f), new Vector2(-w * 0.76f, t),
+                    new Vector2(w * 0.76f, t), new Vector2(w, t - 0.10f),
+                    new Vector2(w, -0.08f), new Vector2(w * 0.76f, -0.20f)
+                };
+                for (int s = 0; s < sides; s++)
+                {
+                    int index = r * sides + s;
+                    vertices[index] = new Vector3(ring[s].x, ring[s].y, z[r]);
+                    uv[index] = new Vector2((float)s / (sides - 1), (float)r / (z.Length - 1));
+                }
+            }
+            var triangles = new int[(z.Length - 1) * sides * 6];
+            int ti = 0;
+            for (int r = 0; r < z.Length - 1; r++)
+            {
+                for (int s = 0; s < sides; s++)
+                {
+                    int a = r * sides + s;
+                    int b = r * sides + (s + 1) % sides;
+                    int c = (r + 1) * sides + s;
+                    int d = (r + 1) * sides + (s + 1) % sides;
+                    triangles[ti++] = a; triangles[ti++] = c; triangles[ti++] = b;
+                    triangles[ti++] = b; triangles[ti++] = c; triangles[ti++] = d;
+                }
+            }
+            var mesh = new Mesh();
+            mesh.name = "RedX sculpted body mesh";
+            mesh.vertices = vertices;
+            mesh.uv = uv;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+
+            var shell = new GameObject("Sculpted GT body");
+            shell.transform.SetParent(parent, false);
+            shell.AddComponent<MeshFilter>().sharedMesh = mesh;
+            shell.AddComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         private static GameObject Part(Transform parent, string name, Vector3 pos, Vector3 scale, Material mat)
