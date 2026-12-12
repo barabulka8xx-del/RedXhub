@@ -3,56 +3,67 @@ using UnityEngine;
 namespace RedX
 {
     /// <summary>
-    /// Replaces the flat green plane with a continuous low-poly rolling terrain mesh.
-    /// The road corridor remains level so the driving surface stays predictable.
+    /// Builds a 10 km x 10 km terrain from shared-resolution tiles.
+    /// Tile borders sample the same world-space height function to avoid gaps.
     /// </summary>
     public sealed class RedXLandscapePass : MonoBehaviour
     {
+        private const int TilesPerSide = 5;
         private const int Resolution = 81;
-        private const float HalfWidth = 450f;
-        private const float HalfLength = 500f;
+        private const float TileSize = 2000f;
+        private const float HalfWorld = TilesPerSide * TileSize * 0.5f;
 
         private void Start()
         {
             GameObject oldGround = GameObject.Find("Continuous grassy landscape");
             if (oldGround != null)
             {
-                var renderer = oldGround.GetComponent<Renderer>();
-                if (renderer != null) renderer.enabled = false;
-                var collider = oldGround.GetComponent<Collider>();
-                if (collider != null) collider.enabled = false;
+                Renderer oldRenderer = oldGround.GetComponent<Renderer>();
+                if (oldRenderer != null) oldRenderer.enabled = false;
+                Collider oldCollider = oldGround.GetComponent<Collider>();
+                if (oldCollider != null) oldCollider.enabled = false;
             }
 
-            var terrain = new GameObject("RedX rolling terrain mesh");
-            terrain.transform.position = Vector3.zero;
-            var filter = terrain.AddComponent<MeshFilter>();
-            var rendererNew = terrain.AddComponent<MeshRenderer>();
-            rendererNew.sharedMaterial = MakeGrass();
-            var mesh = BuildMesh();
-            filter.sharedMesh = mesh;
-            terrain.AddComponent<MeshCollider>().sharedMesh = mesh;
+            GameObject root = new GameObject("RedX rolling terrain mesh");
+            root.transform.SetParent(transform, false);
+            Material grass = MakeGrass();
+
+            for (int z = 0; z < TilesPerSide; z++)
+            {
+                for (int x = 0; x < TilesPerSide; x++)
+                {
+                    float originX = -HalfWorld + x * TileSize;
+                    float originZ = -HalfWorld + z * TileSize;
+                    GameObject tile = new GameObject("Terrain tile " + x + " " + z);
+                    tile.transform.SetParent(root.transform, false);
+                    tile.transform.localPosition = new Vector3(originX, 0f, originZ);
+
+                    Mesh mesh = BuildTile(originX, originZ);
+                    tile.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    tile.AddComponent<MeshRenderer>().sharedMaterial = grass;
+                    tile.AddComponent<MeshCollider>().sharedMesh = mesh;
+                }
+            }
         }
 
-        private static Mesh BuildMesh()
+        private static Mesh BuildTile(float originX, float originZ)
         {
             int count = Resolution * Resolution;
             var vertices = new Vector3[count];
             var uv = new Vector2[count];
             var triangles = new int[(Resolution - 1) * (Resolution - 1) * 6];
+
             for (int z = 0; z < Resolution; z++)
             {
                 for (int x = 0; x < Resolution; x++)
                 {
-                    float wx = Mathf.Lerp(-HalfWidth, HalfWidth, x / (float)(Resolution - 1));
-                    float wz = Mathf.Lerp(-HalfLength, HalfLength, z / (float)(Resolution - 1));
-                    float corridor = Mathf.InverseLerp(72f, 118f, Mathf.Abs(wx));
-                    corridor = Mathf.SmoothStep(0f, 1f, corridor);
-                    float broad = (Mathf.PerlinNoise((wx + 731f) * 0.0021f, (wz + 419f) * 0.0021f) - 0.48f) * 38f;
-                    float detail = (Mathf.PerlinNoise((wx + 91f) * 0.012f, (wz + 227f) * 0.012f) - 0.5f) * 2.4f;
-                    float height = Mathf.Max(-2f, broad + detail) * corridor;
+                    float localX = x * TileSize / (Resolution - 1);
+                    float localZ = z * TileSize / (Resolution - 1);
+                    float worldX = originX + localX;
+                    float worldZ = originZ + localZ;
                     int index = z * Resolution + x;
-                    vertices[index] = new Vector3(wx, height, wz);
-                    uv[index] = new Vector2(x / (float)(Resolution - 1) * 12f, z / (float)(Resolution - 1) * 12f);
+                    vertices[index] = new Vector3(localX, SampleHeight(worldX, worldZ), localZ);
+                    uv[index] = new Vector2(worldX * 0.055f, worldZ * 0.055f);
                 }
             }
 
@@ -70,14 +81,22 @@ namespace RedX
                 }
             }
 
-            var mesh = new Mesh { name = "Rolling open-world terrain" };
-            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            var mesh = new Mesh { name = "RedX terrain tile" };
             mesh.vertices = vertices;
             mesh.uv = uv;
             mesh.triangles = triangles;
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        private static float SampleHeight(float x, float z)
+        {
+            float corridor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(72f, 150f, Mathf.Abs(x)));
+            float broad = (Mathf.PerlinNoise((x + 731f) * 0.00072f, (z + 419f) * 0.00072f) - 0.48f) * 82f;
+            float rolling = (Mathf.PerlinNoise((x + 91f) * 0.0034f, (z + 227f) * 0.0034f) - 0.5f) * 17f;
+            float detail = (Mathf.PerlinNoise((x + 17f) * 0.018f, (z + 63f) * 0.018f) - 0.5f) * 1.8f;
+            return Mathf.Max(-3f, broad + rolling + detail) * corridor;
         }
 
         private static Material MakeGrass()
@@ -87,6 +106,7 @@ namespace RedX
             var material = new Material(shader);
             material.color = new Color(0.20f, 0.34f, 0.17f);
             if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", 0.12f);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.12f);
             return material;
         }
     }
