@@ -1,0 +1,174 @@
+using UnityEngine;
+
+namespace RedX
+{
+    /// <summary>Lightweight lane-following traffic with cars, vans, buses and articulated-looking trucks.</summary>
+    public sealed class RedXTrafficPass : MonoBehaviour
+    {
+        private static readonly Color[] Paints =
+        {
+            new Color(0.78f, 0.79f, 0.76f), new Color(0.045f, 0.16f, 0.25f),
+            new Color(0.58f, 0.075f, 0.045f), new Color(0.12f, 0.14f, 0.15f),
+            new Color(0.68f, 0.52f, 0.16f), new Color(0.12f, 0.29f, 0.18f)
+        };
+
+        private void Start()
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                int type = i % 6;
+                float z = -3600f + i * 590f;
+                float lane = (i % 2 == 0) ? -2.0f : 2.0f;
+                float speed = type >= 4 ? 18f + (i % 3) * 2.5f : 25f + (i % 4) * 4f;
+                CreateTrafficVehicle(type, z, lane, speed);
+            }
+        }
+
+        private void CreateTrafficVehicle(int type, float z, float laneOffset, float speed)
+        {
+            bool heavy = type >= 4;
+            float length = type == 5 ? 10.8f : (type == 4 ? 8.2f : (type == 3 ? 5.1f : 4.35f));
+            float width = type >= 4 ? 2.45f : (type == 2 ? 1.95f : 1.82f);
+            float height = type == 5 ? 3.35f : (type == 4 ? 3.0f : (type == 3 ? 2.0f : 1.45f));
+            var root = new GameObject(type == 5 ? "Traffic semi truck" :
+                type == 4 ? "Traffic delivery truck" : type == 3 ? "Traffic van" :
+                type == 2 ? "Traffic SUV" : "Traffic passenger car");
+            root.transform.SetParent(transform, false);
+            Vector3 start = RedXRoadPath.Offset(z, 0f, 0f, 0.12f) +
+                RedXRoadPath.Right(z) * laneOffset;
+            root.transform.position = start;
+            root.transform.rotation = Quaternion.LookRotation(RedXRoadPath.Forward(z), Vector3.up);
+            var body = root.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            var collider = root.AddComponent<BoxCollider>();
+            collider.center = new Vector3(0f, height * 0.48f, 0f);
+            collider.size = new Vector3(width, height, length);
+
+            Material paint = Make(Paints[type], 0.72f);
+            Material glass = Make(new Color(0.025f, 0.065f, 0.085f), 0.78f);
+            Material tyre = Make(new Color(0.018f, 0.02f, 0.022f), 0.12f);
+            Material metal = Make(new Color(0.48f, 0.51f, 0.52f), 0.68f);
+
+            if (type == 5)
+            {
+                Part(root.transform, "Truck tractor cab", new Vector3(0f, height * 0.39f, length * 0.34f),
+                    new Vector3(width * 0.9f, height * 0.76f, length * 0.30f), paint);
+                Part(root.transform, "Truck windshield", new Vector3(0f, height * 0.68f, length * 0.495f),
+                    new Vector3(width * 0.76f, height * 0.25f, 0.045f), glass);
+                Part(root.transform, "Long freight trailer", new Vector3(0f, height * 0.53f, -length * 0.17f),
+                    new Vector3(width * 0.94f, height * 0.83f, length * 0.68f), Make(new Color(0.72f, 0.74f, 0.72f), 0.42f));
+                Part(root.transform, "Trailer lower chassis", new Vector3(0f, 0.38f, -length * 0.17f),
+                    new Vector3(width * 0.98f, 0.25f, length * 0.72f), tyre);
+                for (int axle = 0; axle < 3; axle++)
+                    AddWheels(root.transform, width, -length * 0.40f + axle * 1.05f, tyre, metal);
+                AddWheels(root.transform, width, length * 0.34f, tyre, metal);
+            }
+            else if (type == 4)
+            {
+                Part(root.transform, "Delivery truck cargo box", new Vector3(0f, height * 0.62f, -length * 0.10f),
+                    new Vector3(width * 0.94f, height * 0.70f, length * 0.66f), paint);
+                Part(root.transform, "Delivery truck cab", new Vector3(0f, height * 0.36f, length * 0.37f),
+                    new Vector3(width * 0.88f, height * 0.68f, length * 0.25f), paint);
+                Part(root.transform, "Truck windshield", new Vector3(0f, height * 0.59f, length * 0.505f),
+                    new Vector3(width * 0.73f, height * 0.23f, 0.04f), glass);
+                AddWheels(root.transform, width, -length * 0.32f, tyre, metal);
+                AddWheels(root.transform, width, length * 0.34f, tyre, metal);
+            }
+            else
+            {
+                Part(root.transform, "Vehicle lower body", new Vector3(0f, height * 0.34f, 0f),
+                    new Vector3(width, height * 0.46f, length * 0.92f), paint);
+                Part(root.transform, "Vehicle cabin", new Vector3(0f, height * 0.70f, -length * 0.04f),
+                    new Vector3(width * 0.78f, height * 0.43f, length * 0.48f), glass);
+                if (type == 3)
+                    Part(root.transform, "Van cargo roof", new Vector3(0f, height * 0.86f, -length * 0.08f),
+                        new Vector3(width * 0.84f, height * 0.18f, length * 0.42f), paint);
+                AddWheels(root.transform, width, -length * 0.31f, tyre, metal);
+                AddWheels(root.transform, width, length * 0.31f, tyre, metal);
+            }
+
+            Part(root.transform, "Front bumper", new Vector3(0f, 0.28f, length * 0.49f),
+                new Vector3(width * 0.9f, 0.16f, 0.12f), metal);
+            Part(root.transform, "Rear bumper", new Vector3(0f, 0.28f, -length * 0.49f),
+                new Vector3(width * 0.9f, 0.16f, 0.12f), metal);
+
+            root.AddComponent<RedXTrafficVehicle>().Initialize(speed, laneOffset, z);
+        }
+
+        private static void AddWheels(Transform root, float width, float z, Material tyre, Material rim)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                wheel.name = "Traffic tyre";
+                wheel.transform.SetParent(root, false);
+                wheel.transform.localPosition = new Vector3(side * (width * 0.51f), 0.32f, z);
+                wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                wheel.transform.localScale = new Vector3(0.72f, 0.17f, 0.72f);
+                wheel.GetComponent<Renderer>().sharedMaterial = tyre;
+                Object.Destroy(wheel.GetComponent<Collider>());
+                var hub = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                hub.name = "Traffic alloy hub";
+                hub.transform.SetParent(root, false);
+                hub.transform.localPosition = wheel.transform.localPosition + new Vector3(side * 0.12f, 0f, 0f);
+                hub.transform.localRotation = wheel.transform.localRotation;
+                hub.transform.localScale = new Vector3(0.40f, 0.05f, 0.40f);
+                hub.GetComponent<Renderer>().sharedMaterial = rim;
+                Object.Destroy(hub.GetComponent<Collider>());
+            }
+        }
+
+        private static GameObject Part(Transform parent, string name, Vector3 position, Vector3 scale, Material material)
+        {
+            var item = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            item.name = name;
+            item.transform.SetParent(parent, false);
+            item.transform.localPosition = position;
+            item.transform.localScale = scale;
+            item.GetComponent<Renderer>().sharedMaterial = material;
+            Object.Destroy(item.GetComponent<Collider>());
+            return item;
+        }
+
+        private static Material Make(Color color, float smoothness)
+        {
+            Shader shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Diffuse");
+            var material = new Material(shader);
+            material.color = color;
+            if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", smoothness);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            return material;
+        }
+    }
+
+    public sealed class RedXTrafficVehicle : MonoBehaviour
+    {
+        private Rigidbody body;
+        private float speed;
+        private float lane;
+        private float progress;
+
+        public void Initialize(float speedKph, float laneOffset, float startZ)
+        {
+            body = GetComponent<Rigidbody>();
+            speed = speedKph / 3.6f;
+            lane = laneOffset;
+            progress = startZ;
+        }
+
+        private void FixedUpdate()
+        {
+            if (body == null) return;
+            progress += speed * Time.fixedDeltaTime;
+            if (progress > 4050f) progress = -4050f;
+            Vector3 position = RedXRoadPath.Offset(progress, 0f, 0f, 0.12f) +
+                RedXRoadPath.Right(progress) * lane;
+            Quaternion rotation = Quaternion.LookRotation(RedXRoadPath.Forward(progress), Vector3.up);
+            body.MovePosition(position);
+            body.MoveRotation(rotation);
+        }
+    }
+}
