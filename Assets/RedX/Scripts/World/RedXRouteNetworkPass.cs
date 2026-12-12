@@ -116,8 +116,16 @@ namespace RedX
                 for (int i = 0; i < points.Count - 1; i++)
                 {
                     int n = i * 2;
-                    tris[t++] = n; tris[t++] = n + 2; tris[t++] = n + 1;
-                    tris[t++] = n + 1; tris[t++] = n + 2; tris[t++] = n + 3;
+                    if (side > 0)
+                    {
+                        tris[t++] = n; tris[t++] = n + 2; tris[t++] = n + 1;
+                        tris[t++] = n + 1; tris[t++] = n + 2; tris[t++] = n + 3;
+                    }
+                    else
+                    {
+                        tris[t++] = n; tris[t++] = n + 1; tris[t++] = n + 2;
+                        tris[t++] = n + 1; tris[t++] = n + 3; tris[t++] = n + 2;
+                    }
                 }
                 var mesh = new Mesh { name = "Route edge stripe" };
                 mesh.vertices = verts; mesh.triangles = tris; mesh.RecalculateNormals();
@@ -199,8 +207,8 @@ namespace RedX
             var ocean = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ocean.name = "Coastal ocean";
             ocean.transform.SetParent(transform, false);
-            ocean.transform.position = new Vector3(4800f, 0.0f, 0f);
-            ocean.transform.localScale = new Vector3(30f, 1f, 42f);
+            ocean.transform.position = new Vector3(6800f, 0.0f, 0f);
+            ocean.transform.localScale = new Vector3(480f, 1f, 500f);
             ocean.GetComponent<Renderer>().sharedMaterial = water;
             Object.Destroy(ocean.GetComponent<Collider>());
         }
