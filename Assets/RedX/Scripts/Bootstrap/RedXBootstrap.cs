@@ -44,6 +44,7 @@ namespace RedX
             CreateLandscape();
             gameObject.AddComponent<RedXLandscapePass>();
             gameObject.AddComponent<RedXSurfaceMaterialPass>();
+            gameObject.AddComponent<RedXWorldDetailPass>();
             CreateRoad();
             CreateRoadside();
             CreateVehicle();
