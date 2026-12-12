@@ -114,32 +114,66 @@ namespace RedX
 
         private static void CreateRoad()
         {
-            var road = Cube("Smooth asphalt highway", new Vector3(0f, 0.035f, 0f), new Vector3(13f, 0.12f, 820f), asphalt, true);
-            for (int z = -400; z <= 400; z += 16)
-                Cube("Centre lane dash", new Vector3(0f, 0.105f, z), new Vector3(0.16f, 0.025f, 7f), line, false);
+            var road = Cube("Smooth asphalt highway", new Vector3(0f, 0.035f, 0f), new Vector3(13f, 0.12f, 8200f), asphalt, true);
+            CreateDashedCenterLine();
             for (int side = -1; side <= 1; side += 2)
             {
-                Cube("Road edge line", new Vector3(side * 5.95f, 0.105f, 0f), new Vector3(0.13f, 0.025f, 820f), white, false);
-                Cube("Shoulder gravel strip", new Vector3(side * 7.4f, -0.005f, 0f), new Vector3(1.6f, 0.04f, 820f), rock, false);
+                Cube("Road edge line", new Vector3(side * 5.95f, 0.105f, 0f), new Vector3(0.13f, 0.025f, 8200f), white, false);
+                Cube("Shoulder gravel strip", new Vector3(side * 7.4f, -0.005f, 0f), new Vector3(1.6f, 0.04f, 8200f), rock, false);
             }
+        }
+
+        private static void CreateDashedCenterLine()
+        {
+            const float start = -4100f;
+            const float end = 4100f;
+            const float dashLength = 8f;
+            const float dashStep = 20f;
+            var vertices = new System.Collections.Generic.List<Vector3>();
+            var triangles = new System.Collections.Generic.List<int>();
+
+            for (float z = start; z < end; z += dashStep)
+            {
+                int first = vertices.Count;
+                vertices.Add(new Vector3(-0.08f, 0.105f, z));
+                vertices.Add(new Vector3(-0.08f, 0.105f, z + dashLength));
+                vertices.Add(new Vector3(0.08f, 0.105f, z));
+                vertices.Add(new Vector3(0.08f, 0.105f, z + dashLength));
+                triangles.Add(first); triangles.Add(first + 1); triangles.Add(first + 2);
+                triangles.Add(first + 2); triangles.Add(first + 1); triangles.Add(first + 3);
+            }
+
+            var mesh = new Mesh { name = "Continuous highway centre dash mesh" };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var markings = new GameObject("Centre lane dash mesh");
+            markings.AddComponent<MeshFilter>().sharedMesh = mesh;
+            markings.AddComponent<MeshRenderer>().sharedMaterial = line;
         }
 
         private static void CreateRoadside()
         {
-            for (int z = -380; z <= 380; z += 56)
+            int row = 0;
+            for (int z = -3900; z <= 3900; z += 180, row++)
             {
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    float x = side * (12f + ((z / 28) % 3) * 2.2f);
+                    float x = side * (18f + (row % 3) * 2.2f);
                     CreateTree(new Vector3(x, 0f, z));
-                    if (z % 112 == 0)
+                    if (row % 2 == 0)
                         Cube("Reflective roadside post", new Vector3(side * 7.1f, 0.55f, z + 10f), new Vector3(0.13f, 1.1f, 0.13f), white, false);
                 }
             }
-            // Small roadside buildings give the test drive a sense of scale.
+            // Small roadside buildings and stops provide scale along the longer route.
             CreateBuilding(new Vector3(-31f, 0f, 65f), new Vector3(15f, 7f, 13f));
             CreateBuilding(new Vector3(34f, 0f, 190f), new Vector3(18f, 9f, 16f));
             CreateBuilding(new Vector3(-38f, 0f, -185f), new Vector3(20f, 8f, 14f));
+            CreateBuilding(new Vector3(42f, 0f, 1180f), new Vector3(22f, 8f, 17f));
+            CreateBuilding(new Vector3(-46f, 0f, -1420f), new Vector3(24f, 10f, 18f));
+            CreateBuilding(new Vector3(37f, 0f, 2860f), new Vector3(20f, 8f, 15f));
+            CreateBuilding(new Vector3(-40f, 0f, -3180f), new Vector3(23f, 9f, 17f));
         }
 
         private static void CreateTree(Vector3 p)
