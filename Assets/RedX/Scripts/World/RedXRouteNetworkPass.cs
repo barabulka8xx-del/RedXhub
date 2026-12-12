@@ -237,7 +237,6 @@ namespace RedX
                 combines.Add(combine);
             }
             var mesh = new Mesh { name = "Combined mountain rock formations" };
-            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.CombineMeshes(combines.ToArray(), true, true);
             mesh.RecalculateBounds();
             var rocks = new GameObject("Mountain rock formations");
