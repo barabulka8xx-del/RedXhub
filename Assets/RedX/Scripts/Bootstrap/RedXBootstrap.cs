@@ -168,6 +168,12 @@ namespace RedX
             Part(car.transform, "Panoramic dark cabin", new Vector3(0f, 0.62f, -0.25f), new Vector3(1.48f, 0.65f, 2.05f), glass);
             Part(car.transform, "Front windscreen", new Vector3(0f, 0.78f, 0.77f), new Vector3(1.38f, 0.47f, 0.055f), glass).transform.localRotation = Quaternion.Euler(-20f, 0f, 0f);
             Part(car.transform, "Rear glass", new Vector3(0f, 0.77f, -1.27f), new Vector3(1.35f, 0.42f, 0.055f), glass).transform.localRotation = Quaternion.Euler(20f, 0f, 0f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Part(car.transform, "Front side window", new Vector3(side * 0.755f, 0.70f, 0.25f), new Vector3(0.045f, 0.34f, 0.76f), glass);
+                Part(car.transform, "Rear side window", new Vector3(side * 0.755f, 0.70f, -0.72f), new Vector3(0.045f, 0.34f, 0.70f), glass);
+                Part(car.transform, "Door handle", new Vector3(side * 0.976f, 0.27f, -0.20f), new Vector3(0.025f, 0.045f, 0.24f), metal);
+            }
             Part(car.transform, "Front splitter", new Vector3(0f, -0.12f, 2.23f), new Vector3(1.95f, 0.09f, 0.25f), rubber);
             Part(car.transform, "Rear diffuser", new Vector3(0f, -0.12f, -2.23f), new Vector3(1.82f, 0.12f, 0.28f), rubber);
             Part(car.transform, "Rear wing", new Vector3(0f, 0.83f, -1.92f), new Vector3(1.75f, 0.10f, 0.28f), metal);
