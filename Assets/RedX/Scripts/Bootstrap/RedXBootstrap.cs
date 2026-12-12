@@ -42,6 +42,7 @@ namespace RedX
             RenderSettings.skybox = null;
             CreateLighting();
             CreateLandscape();
+            gameObject.AddComponent<RedXLandscapePass>();
             CreateRoad();
             CreateRoadside();
             CreateVehicle();
