@@ -1,23 +1,25 @@
 # RedX driving slice
 
-The scene is generated at runtime by `RedXBootstrap`. This is an early playable-scene foundation, not a finished open-world game.
+RedX is a Unity 2022.3 mobile driving prototype. The active test scene is generated at runtime by `RedXBootstrap`.
 
-## Current systems
+## Implemented prototype systems
 
-- Tapered procedural GT body and a separate visual-detail pass for the cabin, glazing, front fascia, exhaust and rear diffuser.
-- Four WheelColliders, rear-wheel drive, speed-sensitive steering, front/rear anti-roll force, aerodynamic downforce and a smoothed chase camera.
-- Mobile brake control also selects reverse after the car slows; reverse is limited separately from forward speed.
-- Chase-camera obstruction casts exclude the player's own vehicle layer.
-- Multi-touch Android HUD reads each finger independently, so steering and accelerator/brake can be held at the same time.
-- Continuous rolling terrain mesh with a flat corridor around the road.
-- Runtime tiled asphalt and grass textures, procedural daytime sky, roadside rocks, shrubs and route-sign landmarks.
-- Road, lane markings, roadside trees and a few simple buildings.
+- Procedural GT sports-car body with a tapered shell, cabin glazing, side-window framing, lighting details, splitter, diffuser and alloy-style wheels.
+- Four WheelColliders, rear-wheel drive, suspension tuning, anti-roll forces, speed-sensitive steering, reverse engagement and basic rear-axle slip limiting.
+- Smoothed chase camera with obstruction handling and stable orientation while reversing.
+- Multi-touch Android controls with safe-area-aware placement, touch feedback, speed display and direction indicator.
+- Tiled 10 km x 10 km rolling terrain, with shared world-space height sampling at tile borders.
+- An 8.2 km straight highway, combined centre-line marking mesh, roadside trees, simple buildings and a service-stop landmark.
+- Runtime tiled asphalt and grass textures, procedural sky, fog and directional sunlight.
 
-## Known limitations
+## Known limitations — not a finished game
 
-- Vehicle and environment art are still procedural meshes and generated textures. They are not imported high-detail production assets.
-- No traffic, missions, garage, progression, audio design or finished open-world streaming system yet.
-- The Unity Editor has not been run in this workflow. Compilation, Android APK creation, touch behavior, vehicle physics and FPS on a physical Samsung A34 remain unverified.
-- Treat this as an actively developed prototype, not a tested release.
+- Terrain is a static 5 x 5 tile grid, not a streamed world. The road is still straight and the environment uses procedural low-detail assets.
+- Vehicle and environment meshes are generated primitives/procedural meshes, not high-detail imported production models.
+- No traffic AI, missions, garage, vehicle selection, progression, audio system, weather, day/night cycle or minimap yet.
+- No Unity Editor execution or Android build has been performed in this workflow. Compilation, runtime physics, touch behavior, visual quality and FPS on target phones remain unverified.
+- Do not treat this repository state as a tested release.
 
-The target remains mid-range Android hardware. Prefer restrained geometry, shared materials and low-cost effects.
+## Mobile performance direction
+
+Keep geometry, texture sizes, material count and physics costs controlled for mid-range Android hardware. Profile on a real device before increasing terrain resolution, effects or object density.
