@@ -93,7 +93,8 @@ namespace RedX
 
         private static float SampleHeight(float x, float z)
         {
-            float corridor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(72f, 150f, Mathf.Abs(x)));
+            float lateralDistance = Mathf.Abs(x - RedXRoadPath.CenterX(z));
+            float corridor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(72f, 150f, lateralDistance));
             float broad = (Mathf.PerlinNoise((x + 731f) * 0.00072f, (z + 419f) * 0.00072f) - 0.48f) * 82f;
             float rolling = (Mathf.PerlinNoise((x + 91f) * 0.0034f, (z + 227f) * 0.0034f) - 0.5f) * 17f;
             float detail = (Mathf.PerlinNoise((x + 17f) * 0.018f, (z + 63f) * 0.018f) - 0.5f) * 1.8f;
