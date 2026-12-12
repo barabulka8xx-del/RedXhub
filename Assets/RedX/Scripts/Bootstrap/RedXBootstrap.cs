@@ -105,13 +105,13 @@ namespace RedX
 
         private static void CreateRoadside()
         {
-            for (int z = -380; z <= 380; z += 28)
+            for (int z = -380; z <= 380; z += 56)
             {
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float x = side * (12f + ((z / 28) % 3) * 2.2f);
                     CreateTree(new Vector3(x, 0f, z));
-                    if (z % 56 == 0)
+                    if (z % 112 == 0)
                         Cube("Reflective roadside post", new Vector3(side * 7.1f, 0.55f, z + 10f), new Vector3(0.13f, 1.1f, 0.13f), white, false);
                 }
             }
