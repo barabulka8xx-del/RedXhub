@@ -27,7 +27,7 @@ namespace RedX
             glassMaterial = Make(new Color(0.025f, 0.065f, 0.085f), 0.78f);
             tyreMaterial = Make(new Color(0.018f, 0.02f, 0.022f), 0.12f);
             metalMaterial = Make(new Color(0.48f, 0.51f, 0.52f), 0.68f);
-            trailerMaterial = trailerMaterial;
+            trailerMaterial = Make(new Color(0.72f, 0.74f, 0.72f), 0.42f);
             for (int i = 0; i < 14; i++)
             {
                 int type = i % 7;
@@ -70,7 +70,7 @@ namespace RedX
                 Part(root.transform, "Truck windshield", new Vector3(0f, height * 0.68f, length * 0.495f),
                     new Vector3(width * 0.76f, height * 0.25f, 0.045f), glass);
                 Part(root.transform, "Long freight trailer", new Vector3(0f, height * 0.53f, -length * 0.17f),
-                    new Vector3(width * 0.94f, height * 0.83f, length * 0.68f), Make(new Color(0.72f, 0.74f, 0.72f), 0.42f));
+                    new Vector3(width * 0.94f, height * 0.83f, length * 0.68f), trailerMaterial);
                 Part(root.transform, "Trailer lower chassis", new Vector3(0f, 0.38f, -length * 0.17f),
                     new Vector3(width * 0.98f, 0.25f, length * 0.72f), tyre);
                 for (int axle = 0; axle < 3; axle++)
