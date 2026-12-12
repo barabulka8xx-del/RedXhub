@@ -11,11 +11,12 @@ RedX is a Unity 2022.3 mobile driving prototype. The active test scene is genera
 - Tiled 10 km x 10 km rolling terrain, with shared world-space height sampling at tile borders.
 - An 8.2 km procedurally curved highway, shared road-path geometry for terrain and roadside placement, combined centre-line marking mesh, roadside trees and buildings.
 - Runtime tiled asphalt and grass textures, procedural sky, fog and directional sunlight.
+- Mobile-oriented visual pass: warmer outdoor lighting, distance fog, restrained metallic response, and added fascia, lamp, skirt and mirror details on the generated vehicle.
 
 ## Known limitations — not a finished game
 
 - Terrain is a static 5 x 5 tile grid, not a streamed world. The road is curved but remains a single fixed route; the environment still uses procedural low-detail assets.
-- Vehicle and environment meshes are generated primitives/procedural meshes, not high-detail imported production models.
+- Vehicle and environment meshes are still generated primitives/procedural meshes, not high-detail imported production models. The visual pass adds secondary details but does not replace the base car with a production-grade asset.
 - No traffic AI, missions, garage, vehicle selection, progression, audio system, weather, day/night cycle or minimap yet.
 - No Unity Editor execution or Android build has been performed in this workflow. Compilation, runtime physics, touch behavior, visual quality and FPS on target phones remain unverified.
 - Do not treat this repository state as a tested release.
