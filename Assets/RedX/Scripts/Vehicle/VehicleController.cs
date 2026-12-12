@@ -15,9 +15,10 @@ namespace RedX
         [Header("Handling")]
         [SerializeField] private float maxSteerAngle = 30f;
         [SerializeField] private float highSpeedSteerMultiplier = 0.48f;
-        [SerializeField] private float downforce = 45f;
+        [SerializeField] private float downforce = 12f;
         [SerializeField] private float frontAntiRoll = 6200f;
         [SerializeField] private float rearAntiRoll = 5200f;
+        [SerializeField] private float reverseEngageSpeed = 0.35f;
 
         private Rigidbody body;
         private WheelCollider[] wheels;
@@ -31,15 +32,21 @@ namespace RedX
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
-            wheels = GetComponentsInChildren<WheelCollider>();
+            wheels = GetComponentsInChildren<WheelCollider>(true);
             body.maxAngularVelocity = 7f;
+            body.solverIterations = Mathf.Max(body.solverIterations, 12);
+            body.solverVelocityIterations = Mathf.Max(body.solverVelocityIterations, 8);
+
+            // Extra vehicle substeps improve suspension and tyre stability at speed.
+            foreach (WheelCollider wheel in wheels)
+                wheel.ConfigureVehicleSubsteps(5f, 12, 15);
         }
 
         public void Configure(float torque, float steer, float brake)
         {
-            engineTorque = torque;
-            maxSteerAngle = steer;
-            brakeTorque = brake;
+            engineTorque = Mathf.Max(0f, torque);
+            maxSteerAngle = Mathf.Clamp(steer, 5f, 45f);
+            brakeTorque = Mathf.Max(0f, brake);
         }
 
         public void SetMobileInput(float drive, float turn, bool brake)
@@ -65,19 +72,24 @@ namespace RedX
         {
             if (body == null || wheels == null || wheels.Length == 0) return;
 
-            float speed = body.velocity.magnitude;
-            float speedKph = speed * 3.6f;
+            float speedKph = body.velocity.magnitude * 3.6f;
             float forwardSpeed = Vector3.Dot(body.velocity, transform.forward);
-            bool selectingReverse = brakeRequested && forwardSpeed < 2.2f && throttle < 0.1f;
+            // The brake pedal only changes to reverse after the car has almost stopped.
+            bool selectingReverse = brakeRequested &&
+                forwardSpeed <= reverseEngageSpeed && throttle < 0.1f;
+
             float steerFade = Mathf.Lerp(1f, highSpeedSteerMultiplier,
                 Mathf.InverseLerp(35f, 170f, speedKph));
             float steerAngle = steering * maxSteerAngle * steerFade;
 
             float driveTorque = 0f;
             float serviceBrake = 0f;
-            if (selectingReverse && -forwardSpeed * 3.6f < maxReverseSpeedKph)
+            if (selectingReverse)
             {
-                driveTorque = -reverseTorque;
+                if (-forwardSpeed * 3.6f < maxReverseSpeedKph)
+                    driveTorque = -reverseTorque;
+                else
+                    serviceBrake = brakeTorque;
             }
             else if (brakeRequested)
             {
@@ -88,6 +100,21 @@ namespace RedX
                 float torqueFade = 1f - 0.38f * Mathf.InverseLerp(90f, maxSpeedKph, speedKph);
                 driveTorque = throttle * engineTorque * torqueFade;
             }
+
+            // Gentle traction limiting prevents a spinning rear axle from receiving full torque.
+            float rearSlip = 0f;
+            int rearGrounded = 0;
+            foreach (WheelCollider wheel in wheels)
+            {
+                if (wheel.transform.localPosition.z > 0f) continue;
+                if (wheel.GetGroundHit(out WheelHit hit))
+                {
+                    rearSlip = Mathf.Max(rearSlip, Mathf.Abs(hit.forwardSlip));
+                    rearGrounded++;
+                }
+            }
+            if (rearGrounded > 0)
+                driveTorque *= Mathf.Lerp(1f, 0.42f, Mathf.InverseLerp(0.32f, 1.05f, rearSlip));
 
             foreach (WheelCollider wheel in wheels)
             {
@@ -100,8 +127,7 @@ namespace RedX
             ApplyAntiRoll(true, frontAntiRoll);
             ApplyAntiRoll(false, rearAntiRoll);
 
-            // Keep aerodynamic load useful without letting it dominate at extreme speeds.
-            float aeroForce = Mathf.Min(downforce * speed * speed, 18000f);
+            float aeroForce = Mathf.Min(downforce * body.velocity.sqrMagnitude, 9500f);
             body.AddForce(-transform.up * aeroForce, ForceMode.Force);
         }
 
@@ -122,10 +148,10 @@ namespace RedX
             float leftTravel = 1f;
             float rightTravel = 1f;
             bool leftGrounded = left.GetGroundHit(out hit);
-            if (leftGrounded)
+            if (leftGrounded && left.suspensionDistance > 0.001f)
                 leftTravel = (-left.transform.InverseTransformPoint(hit.point).y - left.radius) / left.suspensionDistance;
             bool rightGrounded = right.GetGroundHit(out hit);
-            if (rightGrounded)
+            if (rightGrounded && right.suspensionDistance > 0.001f)
                 rightTravel = (-right.transform.InverseTransformPoint(hit.point).y - right.radius) / right.suspensionDistance;
 
             float force = (leftTravel - rightTravel) * antiRoll;
@@ -143,8 +169,21 @@ namespace RedX
                 Transform visual = wheel.transform.Find("WheelVisual");
                 if (visual == null) continue;
                 wheel.GetWorldPose(out Vector3 position, out Quaternion rotation);
-                visual.position = position;
-                visual.rotation = rotation;
+                visual.SetPositionAndRotation(position, rotation);
+            }
+        }
+
+        private void OnDisable()
+        {
+            throttle = 0f;
+            steering = 0f;
+            brakeRequested = false;
+            if (wheels == null) return;
+            foreach (WheelCollider wheel in wheels)
+            {
+                wheel.motorTorque = 0f;
+                wheel.brakeTorque = 0f;
+                wheel.steerAngle = 0f;
             }
         }
     }
