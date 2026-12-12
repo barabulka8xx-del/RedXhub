@@ -122,6 +122,8 @@ namespace RedX
         {
             var vertices = new List<Vector3>();
             var triangles = new List<int>();
+            var warmVertices = new List<Vector3>();
+            var warmTriangles = new List<int>();
             int columns = Mathf.Clamp(Mathf.FloorToInt(depth / 2.8f), 3, 6);
             int floors = Mathf.Clamp(Mathf.FloorToInt(height / 3.1f), 2, 9);
             float faceX = -side * (width * 0.5f + 0.035f);
@@ -135,27 +137,36 @@ namespace RedX
                     float y = -height * 0.5f + (row + 0.5f) * cellY;
                     float windowW = cellZ * 0.60f;
                     float windowH = cellY * 0.57f;
-                    AddQuad(vertices, triangles, faceX,
-                        z - windowW * 0.5f, y - windowH * 0.5f,
-                        z + windowW * 0.5f, y + windowH * 0.5f);
-
                     // A few warm office windows keep the district from looking repetitive.
-                    if (((row * 7 + col * 3 + seed) % 11) == 0)
-                        AddQuad(vertices, triangles, faceX - side * 0.006f,
+                    bool isWarm = ((row * 7 + col * 3 + seed) % 11) == 0;
+                    if (isWarm)
+                        AddQuad(warmVertices, warmTriangles, faceX - side * 0.008f,
+                            z - windowW * 0.5f, y - windowH * 0.5f,
+                            z + windowW * 0.5f, y + windowH * 0.5f);
+                    else
+                        AddQuad(vertices, triangles, faceX,
                             z - windowW * 0.5f, y - windowH * 0.5f,
                             z + windowW * 0.5f, y + windowH * 0.5f);
                 }
             }
 
-            var mesh = new Mesh { name = "Repeated architectural window facade" };
+            CreateWindowMesh(root, "Cool glass facade", vertices, triangles, glass);
+            CreateWindowMesh(root, "Warm office window facade", warmVertices, warmTriangles, warmGlass);
+        }
+
+        private static void CreateWindowMesh(Transform root, string name, List<Vector3> vertices,
+            List<int> triangles, Material material)
+        {
+            if (vertices.Count == 0) return;
+            var mesh = new Mesh { name = name };
             mesh.SetVertices(vertices);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            var facade = new GameObject("Continuous window facade mesh");
+            var facade = new GameObject(name);
             facade.transform.SetParent(root, false);
             facade.AddComponent<MeshFilter>().sharedMesh = mesh;
-            facade.AddComponent<MeshRenderer>().sharedMaterial = glass;
+            facade.AddComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         private static void AddQuad(List<Vector3> vertices, List<int> triangles, float x,
