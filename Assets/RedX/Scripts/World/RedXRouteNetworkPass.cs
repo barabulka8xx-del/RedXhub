@@ -47,6 +47,7 @@ namespace RedX
             }, 4.8f, dirt, true);
 
             BuildBeach();
+            BuildMountainRockField();
         }
 
         private void BuildRoute(string routeName, Vector2[] controls, float width, Material material, bool rough)
@@ -211,6 +212,38 @@ namespace RedX
             ocean.transform.localScale = new Vector3(480f, 1f, 500f);
             ocean.GetComponent<Renderer>().sharedMaterial = water;
             Object.Destroy(ocean.GetComponent<Collider>());
+        }
+
+        private void BuildMountainRockField()
+        {
+            Material rockMaterial = Make(new Color(0.25f, 0.27f, 0.27f), 0.16f);
+            GameObject source = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Mesh sourceMesh = source.GetComponent<MeshFilter>().sharedMesh;
+            Object.Destroy(source);
+            var combines = new List<CombineInstance>();
+            for (int i = 0; i < 34; i++)
+            {
+                float z = -1750f + i * 104f;
+                float x = -2250f + Mathf.Sin(i * 1.73f) * 620f;
+                float y = RedXLandscapePass.SampleHeight(x, z);
+                Vector3 position = new Vector3(x, y + 2.0f, z);
+                Vector3 scale = new Vector3(12f + (i % 4) * 5f, 8f + (i % 5) * 4f, 10f + (i % 3) * 6f);
+                var combine = new CombineInstance
+                {
+                    mesh = sourceMesh,
+                    transform = transform.worldToLocalMatrix *
+                        Matrix4x4.TRS(position, Quaternion.Euler(i * 13f, i * 29f, i * 7f), scale)
+                };
+                combines.Add(combine);
+            }
+            var mesh = new Mesh { name = "Combined mountain rock formations" };
+            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.CombineMeshes(combines.ToArray(), true, true);
+            mesh.RecalculateBounds();
+            var rocks = new GameObject("Mountain rock formations");
+            rocks.transform.SetParent(transform, false);
+            rocks.AddComponent<MeshFilter>().sharedMesh = mesh;
+            rocks.AddComponent<MeshRenderer>().sharedMaterial = rockMaterial;
         }
 
         private static List<Vector2> SampleSpline(Vector2[] control, int resolution)
