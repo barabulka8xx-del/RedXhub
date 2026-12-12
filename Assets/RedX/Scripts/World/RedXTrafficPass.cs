@@ -9,15 +9,16 @@ namespace RedX
         {
             new Color(0.78f, 0.79f, 0.76f), new Color(0.045f, 0.16f, 0.25f),
             new Color(0.58f, 0.075f, 0.045f), new Color(0.12f, 0.14f, 0.15f),
-            new Color(0.68f, 0.52f, 0.16f), new Color(0.12f, 0.29f, 0.18f)
+            new Color(0.68f, 0.52f, 0.16f), new Color(0.12f, 0.29f, 0.18f),
+            new Color(0.035f, 0.22f, 0.34f)
         };
 
         private void Start()
         {
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < 14; i++)
             {
-                int type = i % 6;
-                float z = -900f + i * 310f;
+                int type = i % 7;
+                float z = -1250f + i * 270f;
                 float lane = (i % 2 == 0) ? -2.0f : 2.0f;
                 float speed = type >= 4 ? 18f + (i % 3) * 2.5f : 25f + (i % 4) * 4f;
                 CreateTrafficVehicle(type, z, lane, speed);
@@ -27,12 +28,12 @@ namespace RedX
         private void CreateTrafficVehicle(int type, float z, float laneOffset, float speed)
         {
             bool heavy = type >= 4;
-            float length = type == 5 ? 10.8f : (type == 4 ? 8.2f : (type == 3 ? 5.1f : 4.35f));
-            float width = type >= 4 ? 2.45f : (type == 2 ? 1.95f : 1.82f);
-            float height = type == 5 ? 3.35f : (type == 4 ? 3.0f : (type == 3 ? 2.0f : 1.45f));
+            float length = type == 5 ? 10.8f : (type == 4 ? 8.2f : (type == 6 ? 9.5f : (type == 3 ? 5.1f : 4.35f)));
+            float width = type >= 4 ? (type == 6 ? 2.5f : 2.45f) : (type == 2 ? 1.95f : 1.82f);
+            float height = type == 5 ? 3.35f : (type == 4 ? 3.0f : (type == 6 ? 3.2f : (type == 3 ? 2.0f : 1.45f)));
             var root = new GameObject(type == 5 ? "Traffic semi truck" :
-                type == 4 ? "Traffic delivery truck" : type == 3 ? "Traffic van" :
-                type == 2 ? "Traffic SUV" : "Traffic passenger car");
+                type == 4 ? "Traffic delivery truck" : type == 6 ? "Traffic city bus" :
+                type == 3 ? "Traffic van" : type == 2 ? "Traffic SUV" : "Traffic passenger car");
             root.transform.SetParent(transform, false);
             Vector3 start = RedXRoadPath.Offset(z, 0f, 0f, 0.12f) +
                 RedXRoadPath.Right(z) * laneOffset;
@@ -74,6 +75,28 @@ namespace RedX
                     new Vector3(width * 0.73f, height * 0.23f, 0.04f), glass);
                 AddWheels(root.transform, width, -length * 0.32f, tyre, metal);
                 AddWheels(root.transform, width, length * 0.34f, tyre, metal);
+            }
+            else if (type == 6)
+            {
+                Part(root.transform, "City bus lower body", new Vector3(0f, height * 0.48f, 0f),
+                    new Vector3(width * 0.96f, height * 0.82f, length * 0.94f), paint);
+                Part(root.transform, "Bus front windscreen", new Vector3(0f, height * 0.70f, length * 0.475f),
+                    new Vector3(width * 0.82f, height * 0.36f, 0.045f), glass);
+                Part(root.transform, "Bus rear window", new Vector3(0f, height * 0.70f, -length * 0.475f),
+                    new Vector3(width * 0.78f, height * 0.34f, 0.045f), glass);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    for (int window = 0; window < 5; window++)
+                    {
+                        float windowZ = -length * 0.37f + window * (length * 0.185f);
+                        Part(root.transform, "Passenger panoramic bus window",
+                            new Vector3(side * width * 0.485f, height * 0.70f, windowZ),
+                            new Vector3(0.045f, height * 0.30f, length * 0.145f), glass);
+                    }
+                }
+                AddWheels(root.transform, width, -length * 0.34f, tyre, metal);
+                AddWheels(root.transform, width, length * 0.34f, tyre, metal);
+                AddWheels(root.transform, width, -length * 0.05f, tyre, metal);
             }
             else
             {
