@@ -17,7 +17,7 @@ namespace RedX
             for (int i = 0; i < 12; i++)
             {
                 int type = i % 6;
-                float z = -3600f + i * 590f;
+                float z = -900f + i * 310f;
                 float lane = (i % 2 == 0) ? -2.0f : 2.0f;
                 float speed = type >= 4 ? 18f + (i % 3) * 2.5f : 25f + (i % 4) * 4f;
                 CreateTrafficVehicle(type, z, lane, speed);
@@ -150,6 +150,7 @@ namespace RedX
         private float speed;
         private float lane;
         private float progress;
+        private float direction;
 
         public void Initialize(float speedKph, float laneOffset, float startZ)
         {
@@ -157,16 +158,18 @@ namespace RedX
             speed = speedKph / 3.6f;
             lane = laneOffset;
             progress = startZ;
+            direction = laneOffset > 0f ? -1f : 1f;
         }
 
         private void FixedUpdate()
         {
             if (body == null) return;
-            progress += speed * Time.fixedDeltaTime;
+            progress += speed * direction * Time.fixedDeltaTime;
             if (progress > 4050f) progress = -4050f;
+            if (progress < -4050f) progress = 4050f;
             Vector3 position = RedXRoadPath.Offset(progress, 0f, 0f, 0.12f) +
                 RedXRoadPath.Right(progress) * lane;
-            Quaternion rotation = Quaternion.LookRotation(RedXRoadPath.Forward(progress), Vector3.up);
+            Quaternion rotation = Quaternion.LookRotation(RedXRoadPath.Forward(progress) * direction, Vector3.up);
             body.MovePosition(position);
             body.MoveRotation(rotation);
         }
