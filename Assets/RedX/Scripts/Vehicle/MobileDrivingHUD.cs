@@ -64,7 +64,7 @@ namespace RedX
         private void DrawTouchButton(Rect rect, string text)
         {
             // Rendering only. Input is handled independently per finger in Update.
-            GUI.Button(rect, text, buttonStyle);
+            GUI.Box(rect, text, buttonStyle);
         }
 
         private void EnsureStyles()
