@@ -231,11 +231,25 @@ namespace RedX
             var rim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             rim.name = "Machined alloy rim";
             rim.transform.SetParent(visual.transform, false);
-            rim.transform.localPosition = new Vector3(0f, 0f, 0.105f);
+            rim.transform.localPosition = new Vector3(Mathf.Sign(x) * 0.07f, 0f, 0f);
             rim.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            rim.transform.localScale = new Vector3(0.48f, 0.205f, 0.48f);
+            rim.transform.localScale = new Vector3(0.48f, 0.13f, 0.48f);
             rim.GetComponent<Renderer>().material = metal;
             Object.Destroy(rim.GetComponent<Collider>());
+            for (int spoke = 0; spoke < 5; spoke++)
+            {
+                float angle = spoke * 72f;
+                var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                bar.name = "Alloy rim spoke";
+                bar.transform.SetParent(visual.transform, false);
+                bar.transform.localPosition = new Vector3(Mathf.Sign(x) * 0.145f,
+                    Mathf.Sin(angle * Mathf.Deg2Rad) * 0.15f,
+                    Mathf.Cos(angle * Mathf.Deg2Rad) * 0.15f);
+                bar.transform.localRotation = Quaternion.Euler(angle, 0f, 0f);
+                bar.transform.localScale = new Vector3(0.055f, 0.045f, 0.29f);
+                bar.GetComponent<Renderer>().material = metal;
+                Object.Destroy(bar.GetComponent<Collider>());
+            }
         }
 
         private static void CreateBodyShell(Transform parent, Material material)
