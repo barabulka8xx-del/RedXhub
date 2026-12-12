@@ -54,8 +54,16 @@ namespace RedX
                 for (int i = 0; i < count - 1; i++)
                 {
                     int a = i * 2;
-                    triangles[t++] = a; triangles[t++] = a + 2; triangles[t++] = a + 1;
-                    triangles[t++] = a + 1; triangles[t++] = a + 2; triangles[t++] = a + 3;
+                    if (side > 0)
+                    {
+                        triangles[t++] = a; triangles[t++] = a + 2; triangles[t++] = a + 1;
+                        triangles[t++] = a + 1; triangles[t++] = a + 2; triangles[t++] = a + 3;
+                    }
+                    else
+                    {
+                        triangles[t++] = a; triangles[t++] = a + 1; triangles[t++] = a + 2;
+                        triangles[t++] = a + 1; triangles[t++] = a + 3; triangles[t++] = a + 2;
+                    }
                 }
                 var mesh = new Mesh { name = "Urban sidewalk ribbon" };
                 mesh.vertices = vertices;
@@ -177,8 +185,16 @@ namespace RedX
             vertices.Add(new Vector3(x, y0, z1));
             vertices.Add(new Vector3(x, y1, z0));
             vertices.Add(new Vector3(x, y1, z1));
-            triangles.Add(first); triangles.Add(first + 2); triangles.Add(first + 1);
-            triangles.Add(first + 1); triangles.Add(first + 2); triangles.Add(first + 3);
+            if (x > 0f)
+            {
+                triangles.Add(first); triangles.Add(first + 1); triangles.Add(first + 2);
+                triangles.Add(first + 1); triangles.Add(first + 3); triangles.Add(first + 2);
+            }
+            else
+            {
+                triangles.Add(first); triangles.Add(first + 2); triangles.Add(first + 1);
+                triangles.Add(first + 1); triangles.Add(first + 2); triangles.Add(first + 3);
+            }
         }
 
         private void BuildStreetFurniture()
