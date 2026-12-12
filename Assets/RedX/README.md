@@ -13,6 +13,7 @@ RedX is a Unity 2022.3 mobile driving prototype. The active test scene is genera
 - Runtime tiled asphalt and grass textures, procedural sky, fog and directional sunlight.
 - Mobile-oriented visual pass: warmer outdoor lighting, distance fog, restrained metallic response, and added fascia, lamp, skirt and mirror details on the generated vehicle.
 - First urban-district pass: a denser roadside neighbourhood with varied building heights, generated glass facades, warm office windows, roof parapets, continuous sidewalks and modern street lighting. Geometry is batched per facade to limit draw calls. Four differently proportioned parked vehicle silhouettes add scale and visual variety; these are static props, not traffic AI.
+- Fixed coastal terrain interpolation: the shoreline blend now correctly remaps world X through `InverseLerp` before `SmoothStep`, preventing the coast height from flattening distant terrain.
 - Scenic route network: a mountain switchback road, a coastal road connected back to the highway at both ends, and a separate dirt off-road trail with wheel ruts. Terrain height shaping adds a highland massif and a flattened sandy coastline with ocean water.
 - Two-way highway traffic: fourteen moving vehicles in opposing lanes, including passenger cars, an SUV, a van, a delivery truck, a semi truck with trailer and a city bus. Traffic vehicle meshes are combined by material to reduce renderer count.
 
