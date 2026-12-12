@@ -15,6 +15,8 @@ namespace RedX
         private Material trim;
         private Material sidewalk;
         private Material lamp;
+        private Material tyre;
+        private Material alloy;
 
         private void Start()
         {
@@ -24,10 +26,13 @@ namespace RedX
             trim = Make(new Color(0.68f, 0.63f, 0.52f), 0.34f);
             sidewalk = Make(new Color(0.34f, 0.35f, 0.33f), 0.12f);
             lamp = MakeEmission(new Color(1f, 0.76f, 0.43f));
+            tyre = Make(new Color(0.018f, 0.021f, 0.024f), 0.18f);
+            alloy = Make(new Color(0.58f, 0.62f, 0.65f), 0.88f);
 
             BuildSidewalks();
             BuildDistrict();
             BuildStreetFurniture();
+            BuildParkedVehicles();
         }
 
         private void BuildSidewalks()
@@ -195,6 +200,87 @@ namespace RedX
                 triangles.Add(first); triangles.Add(first + 2); triangles.Add(first + 1);
                 triangles.Add(first + 1); triangles.Add(first + 2); triangles.Add(first + 3);
             }
+        }
+
+        private void BuildParkedVehicles()
+        {
+            // A small number of distinct parked silhouettes adds scale and life without traffic-AI cost.
+            CreateParkedCar(360f, -1, 0, new Color(0.72f, 0.74f, 0.70f));
+            CreateParkedCar(535f, 1, 1, new Color(0.055f, 0.19f, 0.28f));
+            CreateParkedCar(735f, -1, 2, new Color(0.52f, 0.10f, 0.055f));
+            CreateParkedCar(930f, 1, 3, new Color(0.18f, 0.20f, 0.19f));
+        }
+
+        private void CreateParkedCar(float z, int side, int style, Color paintColor)
+        {
+            Vector3 position = RedXRoadPath.Offset(z, side, 14.6f, 0.18f);
+            Quaternion rotation = Quaternion.LookRotation(RedXRoadPath.Forward(z), Vector3.up);
+            var root = new GameObject("Parked " + new[] { "sedan", "SUV", "coupe", "estate" }[style]);
+            root.transform.SetParent(transform, false);
+            root.transform.SetPositionAndRotation(position, rotation);
+
+            float length = style == 1 ? 4.65f : (style == 2 ? 4.05f : 4.35f);
+            float bodyHeight = style == 1 ? 0.78f : 0.62f;
+            float roofHeight = style == 1 ? 1.22f : 1.02f;
+            float bodyWidth = style == 1 ? 1.92f : 1.82f;
+            Material paint = Make(paintColor, 0.84f);
+
+            CarPart(root.transform, "Sculpted lower body", new Vector3(0f, 0.43f, 0f),
+                new Vector3(bodyWidth, bodyHeight, length), paint);
+            CarPart(root.transform, "Front hood", new Vector3(0f, 0.69f, length * 0.31f),
+                new Vector3(bodyWidth * 0.92f, 0.12f, length * 0.34f), paint);
+            CarPart(root.transform, "Rear deck", new Vector3(0f, 0.68f, -length * 0.34f),
+                new Vector3(bodyWidth * 0.90f, 0.12f, length * 0.25f), paint);
+            CarPart(root.transform, "Panoramic cabin", new Vector3(0f, roofHeight * 0.69f, -0.06f),
+                new Vector3(bodyWidth * 0.77f, roofHeight * 0.62f, length * (style == 2 ? 0.39f : 0.46f)), glass);
+            CarPart(root.transform, "Front windscreen", new Vector3(0f, roofHeight * 0.78f, length * 0.18f),
+                new Vector3(bodyWidth * 0.68f, roofHeight * 0.42f, 0.045f), glass).transform.localRotation = Quaternion.Euler(-18f, 0f, 0f);
+            CarPart(root.transform, "Rear windscreen", new Vector3(0f, roofHeight * 0.77f, -length * 0.29f),
+                new Vector3(bodyWidth * 0.66f, roofHeight * 0.39f, 0.045f), glass).transform.localRotation = Quaternion.Euler(18f, 0f, 0f);
+
+            for (int wheelSide = -1; wheelSide <= 1; wheelSide += 2)
+            {
+                for (int axle = -1; axle <= 1; axle += 2)
+                {
+                    var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    wheel.name = "Parked vehicle tyre";
+                    wheel.transform.SetParent(root.transform, false);
+                    wheel.transform.localPosition = new Vector3(wheelSide * (bodyWidth * 0.51f), 0.28f, axle * length * 0.31f);
+                    wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    wheel.transform.localScale = new Vector3(0.68f, 0.16f, 0.68f);
+                    wheel.GetComponent<Renderer>().sharedMaterial = tyre;
+                    Object.Destroy(wheel.GetComponent<Collider>());
+
+                    var hub = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    hub.name = "Alloy wheel centre";
+                    hub.transform.SetParent(root.transform, false);
+                    hub.transform.localPosition = wheel.transform.localPosition + new Vector3(wheelSide * 0.12f, 0f, 0f);
+                    hub.transform.localRotation = wheel.transform.localRotation;
+                    hub.transform.localScale = new Vector3(0.39f, 0.055f, 0.39f);
+                    hub.GetComponent<Renderer>().sharedMaterial = alloy;
+                    Object.Destroy(hub.GetComponent<Collider>());
+                }
+            }
+
+            CarPart(root.transform, "Front LED strip", new Vector3(0f, 0.51f, length * 0.505f),
+                new Vector3(bodyWidth * 0.62f, 0.075f, 0.035f), lamp);
+            CarPart(root.transform, "Rear light strip", new Vector3(0f, 0.52f, -length * 0.505f),
+                new Vector3(bodyWidth * 0.64f, 0.075f, 0.035f), warmGlass);
+            CarPart(root.transform, "Front grille", new Vector3(0f, 0.34f, length * 0.51f),
+                new Vector3(bodyWidth * 0.36f, 0.15f, 0.035f), tyre);
+        }
+
+        private static GameObject CarPart(Transform parent, string name, Vector3 position,
+            Vector3 scale, Material material)
+        {
+            var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            part.GetComponent<Renderer>().sharedMaterial = material;
+            Object.Destroy(part.GetComponent<Collider>());
+            return part;
         }
 
         private void BuildStreetFurniture()
