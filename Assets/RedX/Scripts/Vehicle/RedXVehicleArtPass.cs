@@ -12,6 +12,7 @@ namespace RedX
         {
             Transform car = GameObject.Find("RedX GT - player car")?.transform;
             if (car == null) return;
+            SetLayerRecursively(car.gameObject, 2);
 
             Transform oldCabin = car.Find("Panoramic dark cabin");
             if (oldCabin != null) oldCabin.gameObject.SetActive(false);
@@ -43,6 +44,13 @@ namespace RedX
             Part(car, "Rear number plate recess", new Vector3(0f, 0.02f, -2.296f), new Vector3(0.62f, 0.15f, 0.025f), dark);
             Part(car, "Front splitter upper lip", new Vector3(0f, -0.17f, 2.28f), new Vector3(2.02f, 0.045f, 0.30f), carbon);
             Part(car, "Rear diffuser centre", new Vector3(0f, -0.18f, -2.16f), new Vector3(1.35f, 0.06f, 0.42f), carbon);
+        }
+
+        private static void SetLayerRecursively(GameObject root, int layer)
+        {
+            root.layer = layer;
+            foreach (Transform child in root.transform)
+                SetLayerRecursively(child.gameObject, layer);
         }
 
         private static Material Make(Color color, float smoothness, float emission)
