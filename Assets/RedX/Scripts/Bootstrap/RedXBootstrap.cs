@@ -39,8 +39,8 @@ namespace RedX
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 180f;
             RenderSettings.fogEndDistance = 760f;
-            RenderSettings.skybox = null;
             CreateLighting();
+            CreateSky();
             CreateLandscape();
             gameObject.AddComponent<RedXLandscapePass>();
             gameObject.AddComponent<RedXSurfaceMaterialPass>();
@@ -50,6 +50,22 @@ namespace RedX
             CreateVehicle();
             GameObject.Find("RedX GT - player car").AddComponent<RedXVehicleArtPass>();
             CreateCamera();
+        }
+
+        private static void CreateSky()
+        {
+            Shader skyShader = Shader.Find("Skybox/Procedural");
+            if (skyShader == null) return;
+            var sky = new Material(skyShader);
+            if (sky.HasProperty("_SunSize")) sky.SetFloat("_SunSize", 0.035f);
+            if (sky.HasProperty("_SunSizeConvergence")) sky.SetFloat("_SunSizeConvergence", 6f);
+            if (sky.HasProperty("_AtmosphereThickness")) sky.SetFloat("_AtmosphereThickness", 1.15f);
+            if (sky.HasProperty("_SkyTint")) sky.SetColor("_SkyTint", new Color(0.48f, 0.62f, 0.78f));
+            if (sky.HasProperty("_GroundColor")) sky.SetColor("_GroundColor", new Color(0.30f, 0.29f, 0.25f));
+            if (sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 1.05f);
+            RenderSettings.skybox = sky;
+            if (RenderSettings.sun == null)
+                RenderSettings.sun = Object.FindObjectOfType<Light>();
         }
 
         private static Material Mat(Color color, float smooth)
