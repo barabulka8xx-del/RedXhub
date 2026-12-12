@@ -47,7 +47,7 @@ namespace RedX
             DrawTouchButton(leftRect, "◀");
             DrawTouchButton(rightRect, "▶");
             DrawTouchButton(gasRect, "GAS");
-            DrawTouchButton(brakeRect, "BRAKE");
+            DrawTouchButton(brakeRect, "BRAKE / REV");
         }
 
         private void CalculateRects()
