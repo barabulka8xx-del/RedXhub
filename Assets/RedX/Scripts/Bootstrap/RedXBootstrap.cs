@@ -92,6 +92,7 @@ namespace RedX
 
             var controller = car.AddComponent<VehicleController>();
             controller.Configure(14500f, 32f, 7.5f);
+            car.AddComponent<MobileDrivingHUD>();
         }
 
         private static void CreateCamera()
