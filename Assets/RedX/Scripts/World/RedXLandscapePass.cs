@@ -26,6 +26,7 @@ namespace RedX
 
             GameObject root = new GameObject("RedX rolling terrain mesh");
             root.transform.SetParent(transform, false);
+            root.transform.position = Vector3.zero;
             Material grass = MakeGrass();
 
             for (int z = 0; z < TilesPerSide; z++)
