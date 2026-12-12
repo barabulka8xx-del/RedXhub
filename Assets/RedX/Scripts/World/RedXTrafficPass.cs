@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace RedX
@@ -5,6 +6,12 @@ namespace RedX
     /// <summary>Lightweight lane-following traffic with cars, vans, buses and articulated-looking trucks.</summary>
     public sealed class RedXTrafficPass : MonoBehaviour
     {
+        private static Material[] paintMaterials;
+        private static Material glassMaterial;
+        private static Material tyreMaterial;
+        private static Material metalMaterial;
+        private static Material trailerMaterial;
+
         private static readonly Color[] Paints =
         {
             new Color(0.78f, 0.79f, 0.76f), new Color(0.045f, 0.16f, 0.25f),
@@ -15,6 +22,12 @@ namespace RedX
 
         private void Start()
         {
+            paintMaterials = new Material[Paints.Length];
+            for (int i = 0; i < Paints.Length; i++) paintMaterials[i] = Make(Paints[i], 0.72f);
+            glassMaterial = Make(new Color(0.025f, 0.065f, 0.085f), 0.78f);
+            tyreMaterial = Make(new Color(0.018f, 0.02f, 0.022f), 0.12f);
+            metalMaterial = Make(new Color(0.48f, 0.51f, 0.52f), 0.68f);
+            trailerMaterial = trailerMaterial;
             for (int i = 0; i < 14; i++)
             {
                 int type = i % 7;
@@ -27,7 +40,6 @@ namespace RedX
 
         private void CreateTrafficVehicle(int type, float z, float laneOffset, float speed)
         {
-            bool heavy = type >= 4;
             float length = type == 5 ? 10.8f : (type == 4 ? 8.2f : (type == 6 ? 9.5f : (type == 3 ? 5.1f : 4.35f)));
             float width = type >= 4 ? (type == 6 ? 2.5f : 2.45f) : (type == 2 ? 1.95f : 1.82f);
             float height = type == 5 ? 3.35f : (type == 4 ? 3.0f : (type == 6 ? 3.2f : (type == 3 ? 2.0f : 1.45f)));
@@ -46,10 +58,10 @@ namespace RedX
             collider.center = new Vector3(0f, height * 0.48f, 0f);
             collider.size = new Vector3(width, height, length);
 
-            Material paint = Make(Paints[type], 0.72f);
-            Material glass = Make(new Color(0.025f, 0.065f, 0.085f), 0.78f);
-            Material tyre = Make(new Color(0.018f, 0.02f, 0.022f), 0.12f);
-            Material metal = Make(new Color(0.48f, 0.51f, 0.52f), 0.68f);
+            Material paint = paintMaterials[type];
+            Material glass = glassMaterial;
+            Material tyre = tyreMaterial;
+            Material metal = metalMaterial;
 
             if (type == 5)
             {
@@ -116,7 +128,45 @@ namespace RedX
             Part(root.transform, "Rear bumper", new Vector3(0f, 0.28f, -length * 0.49f),
                 new Vector3(width * 0.9f, 0.16f, 0.12f), metal);
 
+            CombineVehicleMeshes(root.transform);
             root.AddComponent<RedXTrafficVehicle>().Initialize(speed, laneOffset, z);
+        }
+
+        private static void CombineVehicleMeshes(Transform root)
+        {
+            var groups = new Dictionary<Material, List<CombineInstance>>();
+            MeshFilter[] filters = root.GetComponentsInChildren<MeshFilter>();
+            foreach (MeshFilter filter in filters)
+            {
+                if (filter.transform == root || filter.sharedMesh == null) continue;
+                MeshRenderer renderer = filter.GetComponent<MeshRenderer>();
+                if (renderer == null || renderer.sharedMaterial == null) continue;
+                Material material = renderer.sharedMaterial;
+                if (!groups.TryGetValue(material, out List<CombineInstance> list))
+                {
+                    list = new List<CombineInstance>();
+                    groups.Add(material, list);
+                }
+                list.Add(new CombineInstance
+                {
+                    mesh = filter.sharedMesh,
+                    transform = root.worldToLocalMatrix * filter.transform.localToWorldMatrix
+                });
+            }
+
+            foreach (KeyValuePair<Material, List<CombineInstance>> group in groups)
+            {
+                var mesh = new Mesh { name = "Combined traffic vehicle mesh" };
+                mesh.CombineMeshes(group.Value.ToArray(), true, true);
+                mesh.RecalculateBounds();
+                var combined = new GameObject("Combined traffic body and details");
+                combined.transform.SetParent(root, false);
+                combined.AddComponent<MeshFilter>().sharedMesh = mesh;
+                combined.AddComponent<MeshRenderer>().sharedMaterial = group.Key;
+            }
+
+            foreach (MeshFilter filter in filters)
+                if (filter != null && filter.transform != root) Object.Destroy(filter.gameObject);
         }
 
         private static void AddWheels(Transform root, float width, float z, Material tyre, Material rim)
