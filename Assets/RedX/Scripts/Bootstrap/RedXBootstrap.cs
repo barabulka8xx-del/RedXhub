@@ -45,6 +45,7 @@ namespace RedX
             CreateRoad();
             CreateRoadside();
             CreateVehicle();
+            GameObject.Find("RedX GT - player car").AddComponent<RedXVehicleArtPass>();
             CreateCamera();
         }
 
