@@ -75,7 +75,7 @@ namespace RedX
 
             float driveTorque = 0f;
             float serviceBrake = 0f;
-            if (selectingReverse)
+            if (selectingReverse && -forwardSpeed * 3.6f < maxReverseSpeedKph)
             {
                 driveTorque = -reverseTorque;
             }
