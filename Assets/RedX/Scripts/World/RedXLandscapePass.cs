@@ -125,7 +125,7 @@ namespace RedX
             height += massif * (175f + ridgeNoise * 105f);
 
             // The eastern coast gently levels into a low sandy shoreline.
-            float coast = Mathf.SmoothStep(3050f, 3850f, x);
+            float coast = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3050f, 3850f, x));
             height = Mathf.Lerp(height, 1.25f + (Mathf.PerlinNoise(z * 0.0018f, 0.4f) - 0.5f) * 0.35f, coast);
             return height;
         }
