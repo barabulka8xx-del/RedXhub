@@ -152,7 +152,7 @@ namespace RedX
         private static void CreateVehicle()
         {
             var car = new GameObject("RedX GT - player car");
-            car.transform.position = new Vector3(0f, 0.92f, -18f);
+            car.transform.position = new Vector3(0f, 1.02f, -18f);
             var rb = car.AddComponent<Rigidbody>();
             rb.mass = 1420f;
             rb.drag = 0.025f;
@@ -178,7 +178,7 @@ namespace RedX
                 Part(car.transform, "LED headlamp", new Vector3(side * 0.63f, 0.27f, 2.285f), new Vector3(0.48f, 0.16f, 0.035f), lamp);
                 Part(car.transform, "Tail lamp", new Vector3(side * 0.63f, 0.25f, -2.29f), new Vector3(0.48f, 0.14f, 0.035f), Mat(new Color(0.75f, 0.015f, 0.01f), 0.2f));
                 for (int axle = -1; axle <= 1; axle += 2)
-                    CreateWheel(car.transform, side * 0.98f, -0.18f, axle * 1.42f);
+                    CreateWheel(car.transform, side * 0.98f, -0.56f, axle * 1.42f);
             }
 
             var controller = car.AddComponent<VehicleController>();
