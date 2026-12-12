@@ -51,19 +51,36 @@ namespace RedX
         {
             int count = Resolution * Resolution;
             var vertices = new Vector3[count];
+            var normals = new Vector3[count];
             var uv = new Vector2[count];
             var triangles = new int[(Resolution - 1) * (Resolution - 1) * 6];
+            float spacing = TileSize / (Resolution - 1);
+            var heights = new float[Resolution + 2, Resolution + 2];
+
+            // Include a one-vertex border so adjacent tiles calculate identical seam normals.
+            for (int z = -1; z <= Resolution; z++)
+            {
+                for (int x = -1; x <= Resolution; x++)
+                {
+                    float worldX = originX + x * spacing;
+                    float worldZ = originZ + z * spacing;
+                    heights[z + 1, x + 1] = SampleHeight(worldX, worldZ);
+                }
+            }
 
             for (int z = 0; z < Resolution; z++)
             {
                 for (int x = 0; x < Resolution; x++)
                 {
-                    float localX = x * TileSize / (Resolution - 1);
-                    float localZ = z * TileSize / (Resolution - 1);
+                    float localX = x * spacing;
+                    float localZ = z * spacing;
                     float worldX = originX + localX;
                     float worldZ = originZ + localZ;
                     int index = z * Resolution + x;
-                    vertices[index] = new Vector3(localX, SampleHeight(worldX, worldZ), localZ);
+                    vertices[index] = new Vector3(localX, heights[z + 1, x + 1], localZ);
+                    float slopeX = (heights[z + 1, x + 2] - heights[z + 1, x]) / (2f * spacing);
+                    float slopeZ = (heights[z + 2, x + 1] - heights[z, x + 1]) / (2f * spacing);
+                    normals[index] = new Vector3(-slopeX, 1f, -slopeZ).normalized;
                     uv[index] = new Vector2(worldX * 0.055f, worldZ * 0.055f);
                 }
             }
@@ -84,9 +101,9 @@ namespace RedX
 
             var mesh = new Mesh { name = "RedX terrain tile" };
             mesh.vertices = vertices;
+            mesh.normals = normals;
             mesh.uv = uv;
             mesh.triangles = triangles;
-            mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;
         }
