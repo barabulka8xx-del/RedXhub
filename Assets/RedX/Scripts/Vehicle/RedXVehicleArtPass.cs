@@ -28,7 +28,7 @@ namespace RedX
             SetMaterial(car, "Sculpted GT body", paint);
             SetMaterial(car, "Long front hood", paint);
             SetMaterial(car, "Rear deck", paint);
-            SetMaterial(car, "Side mirror", paint);
+            SetMaterialRecursive(car, "Side mirror", paint);
             // Use the same machined alloy finish on wheel faces and spokes, not on the tyres.
             SetMaterialRecursive(car, "Machined alloy rim", alloy);
             SetMaterialRecursive(car, "Alloy rim spoke", alloy);
