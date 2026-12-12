@@ -18,7 +18,7 @@ namespace RedX
                 {
                     Material asphalt = MakeMaterial(new Color(0.22f, 0.23f, 0.24f), 0.28f);
                     asphalt.mainTexture = BuildTexture(256, 256, 0.22f, 0.035f, 0.12f);
-                    asphalt.mainTextureScale = new Vector2(2f, 800f);
+                    asphalt.mainTextureScale = new Vector2(2f, 1f);
                     renderer.sharedMaterial = asphalt;
                 }
             }
