@@ -108,14 +108,26 @@ namespace RedX
             return mesh;
         }
 
-        private static float SampleHeight(float x, float z)
+        public static float SampleHeight(float x, float z)
         {
             float lateralDistance = Mathf.Abs(x - RedXRoadPath.CenterX(z));
             float corridor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(72f, 150f, lateralDistance));
             float broad = (Mathf.PerlinNoise((x + 731f) * 0.00072f, (z + 419f) * 0.00072f) - 0.48f) * 82f;
             float rolling = (Mathf.PerlinNoise((x + 91f) * 0.0034f, (z + 227f) * 0.0034f) - 0.5f) * 17f;
             float detail = (Mathf.PerlinNoise((x + 17f) * 0.018f, (z + 63f) * 0.018f) - 0.5f) * 1.8f;
-            return Mathf.Max(-3f, broad + rolling + detail) * corridor;
+            float height = Mathf.Max(-3f, broad + rolling + detail) * corridor;
+
+            // A broad mountain massif creates a distinct highland region west of the highway.
+            float mountainX = (x + 1450f) / 760f;
+            float mountainZ = (z - 120f) / 2050f;
+            float massif = Mathf.Exp(-0.5f * (mountainX * mountainX + mountainZ * mountainZ));
+            float ridgeNoise = Mathf.PerlinNoise((x + 2400f) * 0.0018f, (z + 900f) * 0.0015f);
+            height += massif * (175f + ridgeNoise * 105f);
+
+            // The eastern coast gently levels into a low sandy shoreline.
+            float coast = Mathf.SmoothStep(3050f, 3850f, x);
+            height = Mathf.Lerp(height, 1.25f + (Mathf.PerlinNoise(z * 0.0018f, 0.4f) - 0.5f) * 0.35f, coast);
+            return height;
         }
 
         private static Material MakeGrass()
