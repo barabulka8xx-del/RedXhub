@@ -98,18 +98,7 @@ namespace RedX
             ground.transform.localScale = new Vector3(90f, 1f, 100f);
             ground.GetComponent<Renderer>().material = grass;
 
-            // Distant rolling hills frame the road and hide the horizon.
-            for (int i = 0; i < 18; i++)
-            {
-                float side = i % 2 == 0 ? -1f : 1f;
-                float z = -360f + (i / 2) * 82f;
-                var hill = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                hill.name = "Distant green ridge";
-                hill.transform.position = new Vector3(side * (92f + (i % 3) * 18f), -9f, z);
-                hill.transform.localScale = new Vector3(125f, 45f + (i % 4) * 10f, 145f);
-                hill.GetComponent<Renderer>().material = (i % 3 == 0) ? rock : grass;
-                hill.GetComponent<Collider>().enabled = false;
-            }
+            // The tiled landscape pass supplies the distant rolling hills across the full map.
         }
 
         private static void CreateRoad()
