@@ -36,7 +36,6 @@ jobs:
           targetPlatform: Android
           buildsPath: build
           buildName: RedX
-          androidAppBundle: false
           allowDirtyBuild: true
 
       - name: Upload APK
